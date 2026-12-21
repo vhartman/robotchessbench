@@ -7,8 +7,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "./vendor/three/three.module.min.js",
-        "three/addons/controls/OrbitControls.js": "./vendor/three/OrbitControls.js"
+        "three": "./lib/three/three.module.min.js",
+        "three/addons/controls/OrbitControls.js": "./lib/three/OrbitControls.js"
       }
     }
   </script>
@@ -379,12 +379,12 @@
 
       <div class="clocks">
         <div id="card-white" class="clock-card active">
-          <div class="clock-head"><span>WHITE</span><span>Agilus</span></div>
+          <div class="clock-head"><span>WHITE</span><span id="role-white">Human</span></div>
           <div id="clock-white" class="clock-time">1:00</div>
           <div id="status-white" class="robot-status">Ready</div>
         </div>
         <div id="card-black" class="clock-card">
-          <div class="clock-head"><span>BLACK</span><span>Agilus</span></div>
+          <div class="clock-head"><span>BLACK</span><span id="role-black">Agilus</span></div>
           <div id="clock-black" class="clock-time">1:00</div>
           <div id="status-black" class="robot-status">Ready</div>
         </div>
@@ -395,15 +395,18 @@
           <label for="mode-select">Match Mode</label>
           <select id="mode-select">
             <option value="human_vs_robot" selected>Human (White) vs. Physical Agilus (Black)</option>
-            <option value="robot_vs_robot">KUKA Agilus vs. KUKA Agilus (Bullet Duel)</option>
+            <option value="robot_vs_robot">KUKA Agilus vs. KUKA Agilus (Robot Duel)</option>
           </select>
         </div>
         <div class="ctrl-group">
           <label for="tc-select">Time Control</label>
           <select id="tc-select">
+            <option value="30+0">30+0 Hyperbullet</option>
             <option value="60+1" selected>60+1 Bullet</option>
-            <option value="30+0">30+0 Hyper</option>
-            <option value="180+2">180+2 Casual</option>
+            <option value="180+2">3+2 Blitz</option>
+            <option value="300+5">5+5 Rapid</option>
+            <option value="600+5">10+5 Rapid</option>
+            <option value="900+10">15+10 Classical</option>
           </select>
         </div>
         <div class="ctrl-group">
@@ -414,9 +417,34 @@
             <option value="1.5">1.5× Turbo</option>
           </select>
         </div>
+        <div class="ctrl-group" id="elo-black-group">
+          <label for="elo-black-select" id="elo-black-label">Robot Strength</label>
+          <select id="elo-black-select">
+            <option value="450">Random (~450)</option>
+            <option value="750">Beginner (~750)</option>
+            <option value="1050">Casual (~1050)</option>
+            <option value="1400">Club (~1400)</option>
+            <option value="1500" selected>Strong (~1500)</option>
+          </select>
+        </div>
+        <div class="ctrl-group" id="elo-white-group" style="display:none;">
+          <label for="elo-white-select">White Robot ELO</label>
+          <select id="elo-white-select">
+            <option value="450">Random (~450)</option>
+            <option value="750">Beginner (~750)</option>
+            <option value="1050">Casual (~1050)</option>
+            <option value="1400">Club (~1400)</option>
+            <option value="1500" selected>Strong (~1500)</option>
+          </select>
+        </div>
       </div>
 
-      <label class="check-row">
+      <label class="check-row" id="human-untimed-row">
+        <input type="checkbox" id="human-untimed" />
+        <span>No clock for human (unlimited thinking time)</span>
+      </label>
+
+      <label class="check-row" id="human-robot-row">
         <input type="checkbox" id="human-robot-exec" />
         <span>White KUKA arm physically plays my moves</span>
       </label>

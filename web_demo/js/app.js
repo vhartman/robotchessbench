@@ -7,8 +7,8 @@
  *   - Human (White) vs. Physical Apex Agilus (Black), OR Apex Agilus vs. Apex Agilus bullet duel!
  */
 
-import loadMujoco from '../vendor/mujoco/mujoco.js';
-import { ChessGame, WHITE, BLACK, sqName, searchBestMove } from './chess_engine.js';
+import loadMujoco from '../lib/mujoco/mujoco.js';
+import { ChessGame, WHITE, BLACK, sqName, searchBestMove, ELO_PRESETS } from './chess_engine.js';
 import { ApexAgilusAgent } from './robot_controller.js';
 import { MuJoCoThreeRenderer } from './mujoco_renderer.js';
 
@@ -18,9 +18,12 @@ const UNICODE_PIECES = {
 };
 
 const TIME_CONTROLS = {
-  '60+1':  { base: 60,  inc: 1, label: '60+1 Bullet' },
-  '30+0':  { base: 30,  inc: 0, label: '30+0 Hyperbullet' },
-  '180+2': { base: 180, inc: 2, label: '180+2 Casual' },
+  '30+0':   { base: 30,  inc: 0,  label: '30+0 Hyperbullet' },
+  '60+1':   { base: 60,  inc: 1,  label: '60+1 Bullet' },
+  '180+2':  { base: 180, inc: 2,  label: '3+2 Blitz' },
+  '300+5':  { base: 300, inc: 5,  label: '5+5 Rapid' },
+  '600+5':  { base: 600, inc: 5,  label: '10+5 Rapid' },
+  '900+10': { base: 900, inc: 10, label: '15+10 Classical' },
 };
 
 class PieceTracker {
@@ -279,11 +282,21 @@ class DemoApp {
       cardBlack: document.getElementById('card-black'),
       statusWhite: document.getElementById('status-white'),
       statusBlack: document.getElementById('status-black'),
+      roleWhite: document.getElementById('role-white'),
+      roleBlack: document.getElementById('role-black'),
       banner: document.getElementById('game-banner'),
       modeSelect: document.getElementById('mode-select'),
       tcSelect: document.getElementById('tc-select'),
       speedSelect: document.getElementById('speed-select'),
+      eloBlackSelect: document.getElementById('elo-black-select'),
+      eloWhiteSelect: document.getElementById('elo-white-select'),
+      eloBlackGroup: document.getElementById('elo-black-group'),
+      eloWhiteGroup: document.getElementById('elo-white-group'),
+      eloBlackLabel: document.getElementById('elo-black-label'),
+      humanUntimedCheck: document.getElementById('human-untimed'),
+      humanUntimedRow: document.getElementById('human-untimed-row'),
       humanRobotCheck: document.getElementById('human-robot-exec'),
+      humanRobotRow: document.getElementById('human-robot-row'),
       btnKnock: document.getElementById('btn-knock'),
       btnReset: document.getElementById('btn-reset'),
       miniBoard: document.getElementById('mini-board'),
@@ -299,6 +312,8 @@ class DemoApp {
     this.tcKey = '60+1';
     this.simSpeed = 1.0;
     this.humanUsesRobot = false;
+    this.humanUntimed = false;
+    this.robotElo = { white: '1500', black: '1500' };
 
     this.clocks = { white: 60, black: 60 };
     this.gameOver = false;
@@ -374,9 +389,25 @@ class DemoApp {
     if (this.els.loadingStatus) this.els.loadingStatus.textContent = msg;
   }
 
+  _syncControlsUI() {
+    const isDuel = this.mode === 'robot_vs_robot';
+    if (this.els.eloWhiteGroup) this.els.eloWhiteGroup.style.display = isDuel ? '' : 'none';
+    if (this.els.eloBlackGroup) this.els.eloBlackGroup.classList.toggle('full', !isDuel);
+    if (this.els.eloBlackLabel) this.els.eloBlackLabel.textContent = isDuel ? 'Black Robot ELO' : 'Robot Strength';
+    if (this.els.humanUntimedRow) this.els.humanUntimedRow.style.display = isDuel ? 'none' : '';
+    if (this.els.humanRobotRow) this.els.humanRobotRow.style.display = isDuel ? 'none' : '';
+    if (this.els.roleWhite) {
+      this.els.roleWhite.textContent = isDuel ? `Agilus (~${this.robotElo.white})` : 'Human';
+    }
+    if (this.els.roleBlack) {
+      this.els.roleBlack.textContent = `Agilus (~${this.robotElo.black})`;
+    }
+  }
+
   _bindUI() {
     this.els.modeSelect.addEventListener('change', (e) => {
       this.mode = e.target.value;
+      this._syncControlsUI();
       this.resetGame();
     });
     this.els.tcSelect.addEventListener('change', (e) => {
@@ -386,11 +417,30 @@ class DemoApp {
     this.els.speedSelect.addEventListener('change', (e) => {
       this.simSpeed = parseFloat(e.target.value) || 1.0;
     });
+    if (this.els.eloBlackSelect) {
+      this.els.eloBlackSelect.addEventListener('change', (e) => {
+        this.robotElo.black = e.target.value;
+        this._syncControlsUI();
+      });
+    }
+    if (this.els.eloWhiteSelect) {
+      this.els.eloWhiteSelect.addEventListener('change', (e) => {
+        this.robotElo.white = e.target.value;
+        this._syncControlsUI();
+      });
+    }
+    if (this.els.humanUntimedCheck) {
+      this.els.humanUntimedCheck.addEventListener('change', (e) => {
+        this.humanUntimed = !!e.target.checked;
+        this._updateClocksUI();
+      });
+    }
     this.els.humanRobotCheck.addEventListener('change', (e) => {
       this.humanUsesRobot = !!e.target.checked;
     });
     this.els.btnReset.addEventListener('click', () => this.resetGame());
     this.els.btnKnock.addEventListener('click', () => this._triggerKnockover(-1));
+    this._syncControlsUI();
 
     document.querySelectorAll('[data-cam]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -610,8 +660,11 @@ class DemoApp {
     this._aiThinkCooldown -= dt;
     if (this._aiThinkCooldown > 0) return;
 
-    const budget = this.clocks[turn] < 10 ? 35 : 85;
-    const best = searchBestMove(this.game, budget, 4);
+    const eloKey = this.robotElo[turn] || '1500';
+    const best = searchBestMove(this.game, {
+      elo: eloKey,
+      timePressure: this.clocks[turn] < 10,
+    });
     if (!best) return;
     this._executePlayerMove(turn, best, true, 0);
   }
@@ -645,12 +698,17 @@ class DemoApp {
     return `${m}:${Math.floor(rem).toString().padStart(2, '0')}`;
   }
 
+  _isUntimed(color) {
+    return this.mode === 'human_vs_robot' && color === WHITE && this.humanUntimed;
+  }
+
   _updateClocksUI() {
-    this.els.clockWhite.textContent = this._formatClock(this.clocks.white);
+    const wUntimed = this._isUntimed(WHITE);
+    this.els.clockWhite.textContent = wUntimed ? '∞' : this._formatClock(this.clocks.white);
     this.els.clockBlack.textContent = this._formatClock(this.clocks.black);
     this.els.cardWhite.classList.toggle('active', !this.gameOver && this.game.turn === WHITE);
     this.els.cardBlack.classList.toggle('active', !this.gameOver && this.game.turn === BLACK);
-    this.els.clockWhite.classList.toggle('low', this.clocks.white < 10);
+    this.els.clockWhite.classList.toggle('low', !wUntimed && this.clocks.white < 10);
     this.els.clockBlack.classList.toggle('low', this.clocks.black < 10);
   }
 
@@ -714,12 +772,14 @@ class DemoApp {
     while (this._physRemainder >= dtPhys && steps < maxSubsteps) {
       if (this.gameStarted && !this.gameOver) {
         const active = this.game.turn;
-        this.clocks[active] -= dtPhys;
-        if (this.clocks[active] <= 0) {
-          this.clocks[active] = 0;
-          this.gameOver = true;
-          const winner = active === WHITE ? 'Black' : 'White';
-          this._setBanner(`Time forfeit! ${winner} wins on the clock.`, 'done');
+        if (!this._isUntimed(active)) {
+          this.clocks[active] -= dtPhys;
+          if (this.clocks[active] <= 0) {
+            this.clocks[active] = 0;
+            this.gameOver = true;
+            const winner = active === WHITE ? 'Black' : 'White';
+            this._setBanner(`Time forfeit! ${winner} wins on the clock.`, 'done');
+          }
         }
       }
 

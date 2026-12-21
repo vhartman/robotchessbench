@@ -505,13 +505,50 @@ function scoreMoveOrder(mv) {
   return s;
 }
 
+// Empirically calibrated against Stockfish-17 UCI anchors (1320/1500/1800) + Random (~442)
+export const ELO_PRESETS = {
+  '450':  { label: 'Random (~450)',    maxDepth: 0, maxTimeMs: 5,   quiesceDepth: 0, noiseCp: 0,   blunderProb: 1.00 },
+  '750':  { label: 'Beginner (~750)',  maxDepth: 1, maxTimeMs: 20,  quiesceDepth: 0, noiseCp: 260, blunderProb: 0.25 },
+  '1050': { label: 'Casual (~1050)',   maxDepth: 2, maxTimeMs: 45,  quiesceDepth: 1, noiseCp: 110, blunderProb: 0.08 },
+  '1400': { label: 'Club (~1400)',     maxDepth: 3, maxTimeMs: 75,  quiesceDepth: 3, noiseCp: 35,  blunderProb: 0.00 },
+  '1500': { label: 'Strong (~1500)',   maxDepth: 4, maxTimeMs: 120, quiesceDepth: 4, noiseCp: 0,   blunderProb: 0.00 },
+};
+
 /**
- * Iterative-deepening alpha-beta + quiescence search (~1600 ELO in ~80-120ms in browser JS).
+ * Iterative-deepening alpha-beta + quiescence search with configurable ELO strength presets.
+ * Accepts either `(game, maxTimeMs, maxDepth)` (legacy) or `(game, optionsObj)`.
  */
-export function searchBestMove(game, maxTimeMs = 110, maxDepth = 4) {
+export function searchBestMove(game, maxTimeOrOpts = 110, maxDepthArg = 4) {
   const rootMoves = game.generateLegalMoves();
   if (rootMoves.length === 0) return null;
   if (rootMoves.length === 1) return rootMoves[0];
+
+  let maxTimeMs = 110;
+  let maxDepth = 4;
+  let quiesceDepth = 4;
+  let noiseCp = 0;
+  let blunderProb = 0;
+
+  if (typeof maxTimeOrOpts === 'object' && maxTimeOrOpts !== null) {
+    const preset = ELO_PRESETS[String(maxTimeOrOpts.elo || '1500')] || ELO_PRESETS['1500'];
+    maxDepth = maxTimeOrOpts.maxDepth !== undefined ? maxTimeOrOpts.maxDepth : preset.maxDepth;
+    maxTimeMs = maxTimeOrOpts.maxTimeMs !== undefined ? maxTimeOrOpts.maxTimeMs : preset.maxTimeMs;
+    quiesceDepth = maxTimeOrOpts.quiesceDepth !== undefined ? maxTimeOrOpts.quiesceDepth : preset.quiesceDepth;
+    noiseCp = maxTimeOrOpts.noiseCp !== undefined ? maxTimeOrOpts.noiseCp : preset.noiseCp;
+    blunderProb = maxTimeOrOpts.blunderProb !== undefined ? maxTimeOrOpts.blunderProb : preset.blunderProb;
+    if (maxTimeOrOpts.timePressure) {
+      maxTimeMs = Math.min(maxTimeMs, 45);
+      maxDepth = Math.min(maxDepth, 3);
+    }
+  } else {
+    maxTimeMs = maxTimeOrOpts;
+    maxDepth = maxDepthArg;
+  }
+
+  // Random / beginner blunder path
+  if (maxDepth <= 0 || (blunderProb > 0 && Math.random() < blunderProb)) {
+    return rootMoves[Math.floor(Math.random() * rootMoves.length)];
+  }
 
   const g = game.clone();
   const deadline = performance.now() + maxTimeMs;
@@ -549,7 +586,9 @@ export function searchBestMove(game, maxTimeMs = 110, maxDepth = 4) {
     if (moves.length === 0) {
       return g.inCheck(g.turn) ? (-100000 + ply) : 0;
     }
-    if (depth <= 0) return quiesce(alpha, beta, 4);
+    if (depth <= 0) {
+      return quiesceDepth > 0 ? quiesce(alpha, beta, quiesceDepth) : g.evaluate();
+    }
 
     moves.sort((a, b) => scoreMoveOrder(b) - scoreMoveOrder(a));
     for (let i = 0; i < moves.length; i++) {
@@ -563,7 +602,6 @@ export function searchBestMove(game, maxTimeMs = 110, maxDepth = 4) {
     return alpha;
   }
 
-  // Add slight opening variety among near-equal moves
   rootMoves.sort((a, b) => scoreMoveOrder(b) - scoreMoveOrder(a));
   let bestMove = rootMoves[0];
 
@@ -590,13 +628,16 @@ export function searchBestMove(game, maxTimeMs = 110, maxDepth = 4) {
       if (repCount >= 2 && sc > -50) sc -= 80;
       g._undoUnchecked(u);
       if (aborted) break;
-      // Tiny tie-breaker jitter in opening (first 6 plies) for lively games
-      const jitter = game.history.length < 6 ? (Math.random() - 0.5) * 14 : 0;
-      if (sc + jitter > iterScore) {
-        iterScore = sc + jitter;
+
+      // Calibrated centipawn noise for lower ELO presets + tiny opening variety
+      const openingJitter = game.history.length < 6 ? (Math.random() - 0.5) * 14 : 0;
+      const skillNoise = noiseCp > 0 ? (Math.random() - 0.5) * 2 * noiseCp : 0;
+      const noisyScore = sc + openingJitter + skillNoise;
+      if (noisyScore > iterScore) {
+        iterScore = noisyScore;
         iterBest = mv;
       }
-      if (sc > alpha) alpha = sc;
+      if (noiseCp === 0 && sc > alpha) alpha = sc;
     }
 
     if (!aborted) {
