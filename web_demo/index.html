@@ -42,9 +42,6 @@
       height: 100vh;
       width: 100vw;
     }
-    @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; grid-template-rows: 58vh 42vh; }
-    }
     .viewport-wrap {
       position: relative;
       width: 100%;
@@ -252,6 +249,7 @@
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.08s, filter 0.15s;
+      touch-action: manipulation;
     }
     .btn:active { transform: scale(0.98); }
     .btn-chaos {
@@ -278,6 +276,7 @@
       border-radius: 6px;
       overflow: hidden;
       border: 1px solid var(--border);
+      touch-action: manipulation;
     }
     .mb-sq {
       border: 0;
@@ -290,12 +289,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
+      font-size: clamp(18px, 6vw, 26px);
       line-height: 1;
       overflow: hidden;
       cursor: pointer;
       position: relative;
       user-select: none;
+      touch-action: manipulation;
     }
     .mb-sq.light { background: #d6c3a5; }
     .mb-sq.dark  { background: #8c6546; }
@@ -346,6 +346,68 @@
     }
     .metric .k { font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
     .metric .v { font-size: 11.5px; font-weight: 650; margin-top: 1px; }
+
+    @media (max-width: 900px) {
+      html, body {
+        height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+      .layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+        height: auto;
+        min-height: 100dvh;
+        width: 100%;
+      }
+      .viewport-wrap {
+        height: clamp(220px, 38dvh, 340px);
+      }
+      .top-pill {
+        top: 8px;
+        left: 8px;
+        padding: 5px 9px;
+        font-size: 11px;
+        gap: 7px;
+      }
+      .top-pill span { display: none; }
+      .cam-bar {
+        bottom: 8px;
+        left: 8px;
+        padding: 3px;
+        gap: 3px;
+      }
+      .cam-btn {
+        font-size: 10.5px;
+        padding: 3px 7px;
+      }
+      .hint-pill { display: none; }
+      .sidebar {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        padding: 10px 10px 16px;
+        gap: 8px;
+        overflow-y: visible;
+      }
+      .clocks { order: 1; gap: 6px; }
+      .clock-card { padding: 6px 8px; }
+      .clock-time { font-size: 18px; }
+      .mini-board {
+        order: 2;
+        width: min(calc(100vw - 20px), 340px, 46dvh);
+        max-width: 100%;
+      }
+      .mb-sq {
+        font-size: clamp(16px, min(7.2vw, 4.4dvh), 26px);
+      }
+      .banner { order: 3; font-size: 11.5px; padding: 6px 9px; }
+      .actions-row { order: 4; }
+      .controls-grid { order: 5; }
+      .check-row { order: 6; }
+      .move-log { order: 7; }
+      .metrics { order: 8; margin-top: 0; }
+    }
   </style>
 </head>
 <body>

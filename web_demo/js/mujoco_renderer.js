@@ -25,8 +25,8 @@ export class MuJoCoThreeRenderer {
     this.scene.background = new THREE.Color(0x131722);
     this.scene.fog = new THREE.Fog(0x131722, 2.2, 5.5);
 
-    const w = Math.max(320, containerEl.clientWidth);
-    const h = Math.max(240, containerEl.clientHeight);
+    const w = Math.max(200, containerEl.clientWidth);
+    const h = Math.max(180, containerEl.clientHeight);
 
     this.camera = new THREE.PerspectiveCamera(44, w / h, 0.02, 20.0);
     this.camera.up.set(0, 0, 1);
@@ -63,17 +63,22 @@ export class MuJoCoThreeRenderer {
 
     this._onResize = () => this.resize();
     window.addEventListener('resize', this._onResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      this._ro = new ResizeObserver(() => this.resize());
+      this._ro.observe(containerEl);
+    }
   }
 
   dispose() {
     window.removeEventListener('resize', this._onResize);
+    if (this._ro) this._ro.disconnect();
     this.controls.dispose();
     this.renderer.dispose();
   }
 
   resize() {
-    const w = Math.max(240, this.container.clientWidth);
-    const h = Math.max(200, this.container.clientHeight);
+    const w = Math.max(200, this.container.clientWidth);
+    const h = Math.max(180, this.container.clientHeight);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
