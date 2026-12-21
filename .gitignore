@@ -1,0 +1,35 @@
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Compiled native chess engine (auto-built from chessbench/chess_core/fast_engine.c)
+chessbench/chess_core/_fast_engine.so
+chessbench/chess_core/_fast_engine.*.tmp.so
+*.so
+*.o
+
+# Large external Stockfish binary (install via system package manager or place in bin/)
+chessbench/chess_core/bin/
+
+# Auto-generated procedural robot / Staunton / V-HACD mesh caches (contain local paths)
+chessbench/assets/generated_meshes/
+chessbench/scene/_generated_meshes/
+
+# Runtime logs, recordings, and local secrets
+MUJOCO_LOG.TXT
+*.log
+*.log.*
+*.mp4
+*.gif
+.env
+*.env
+.vscode/
+.DS_Store

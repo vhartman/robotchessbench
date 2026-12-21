@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RobotChessBench — Interactive Browser Physics Demo (MuJoCo WASM)</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/controls/OrbitControls.js": "./vendor/three/OrbitControls.js"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #0e121b;
+      --panel: #151b28;
+      --panel-2: #1c2436;
+      --border: #28334a;
+      --text: #e6ecf7;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      height: 100vh;
+      width: 100vw;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; grid-template-rows: 58vh 42vh; }
+    }
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #131722;
+    }
+    #viewport {
+      width: 100%;
+      height: 100%;
+    }
+    .top-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 20, 32, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      pointer-events: none;
+    }
+    .top-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    .top-pill strong { font-weight: 650; letter-spacing: 0.01em; }
+    .top-pill span { color: var(--muted); }
+
+    .cam-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 20, 32, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px;
+    }
+    .cam-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cam-btn:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+    .cam-btn.active {
+      color: #0b1220;
+      background: var(--accent);
+      font-weight: 600;
+    }
+
+    .hint-pill {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(15, 20, 32, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    #loading-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(14, 18, 27, 0.94);
+      z-index: 20;
+      transition: opacity 0.25s;
+    }
+    #loading-overlay.hidden { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .sidebar {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .banner {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.35;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .banner[data-kind="warn"] {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+    }
+    .banner[data-kind="done"] {
+      border-color: rgba(34, 197, 94, 0.6);
+      background: rgba(34, 197, 94, 0.14);
+      color: #bbf7d0;
+      font-weight: 600;
+    }
+
+    .clocks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .clock-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      transition: border-color 0.15s;
+    }
+    .clock-card.active {
+      border-color: var(--green);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25);
+    }
+    .clock-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .clock-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .clock-time.low { color: var(--red); }
+    .robot-status {
+      font-size: 10.5px;
+      color: var(--accent);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .ctrl-group { display: flex; flex-direction: column; gap: 3px; }
+    .ctrl-group.full { grid-column: span 2; }
+    .ctrl-group label { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 7px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s, filter 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-chaos {
+      background: linear-gradient(135deg, #dc2626, #ea580c);
+      border-color: rgba(255, 130, 80, 0.5);
+      color: #fff;
+    }
+    .btn-chaos:hover { filter: brightness(1.08); }
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #243047; }
+
+    .mini-board {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(8, minmax(0, 1fr));
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      max-width: 344px;
+      flex-shrink: 0;
+      margin: 0 auto;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .mb-sq {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      line-height: 1;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+    }
+    .mb-sq.light { background: #d6c3a5; }
+    .mb-sq.dark  { background: #8c6546; }
+    .mb-sq.selected { background: #38bdf8 !important; }
+    .mb-sq.last { box-shadow: inset 0 0 0 2px #f59e0b; }
+    .mb-sq.legal::after {
+      content: "";
+      position: absolute;
+      width: 32%;
+      height: 32%;
+      border-radius: 50%;
+      background: rgba(22, 163, 74, 0.72);
+    }
+    .mb-sq.piece-w { color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.85); }
+    .mb-sq.piece-b { color: #111318; text-shadow: 0 1px 1px rgba(255,255,255,0.3); }
+
+    .move-log {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      min-height: 68px;
+      max-height: 112px;
+      overflow-y: auto;
+    }
+    .move-empty { color: var(--muted); text-align: center; padding: 14px 0; }
+    .move-row {
+      display: grid;
+      grid-template-columns: 28px 1fr 1fr;
+      padding: 1.5px 2px;
+    }
+    .mv-n { color: var(--muted); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-top: auto;
+    }
+    .metric {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 4px;
+      text-align: center;
+    }
+    .metric .k { font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
+    .metric .v { font-size: 11.5px; font-weight: 650; margin-top: 1px; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="viewport-wrap">
+      <div id="viewport"></div>
+
+      <div class="top-pill">
+        <div class="dot"></div>
+        <strong>RobotChessBench</strong>
+        <span>MuJoCo WASM · Real V-HACD Staunton v2 · JS Apex Port</span>
+      </div>
+
+      <div class="cam-bar">
+        <button class="cam-btn active" data-cam="broadcast">Broadcast</button>
+        <button class="cam-btn" data-cam="white">White View</button>
+        <button class="cam-btn" data-cam="overhead">Overhead</button>
+        <button class="cam-btn" data-cam="side">Side</button>
+      </div>
+
+      <div class="hint-pill">Drag to orbit · Click squares to move · Shift+Click piece to flick</div>
+
+      <div id="loading-overlay">
+        <div class="spinner"></div>
+        <div id="loading-status" style="font-size: 13px; color: #cbd5e1;">Initializing MuJoCo WASM...</div>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div id="game-banner" class="banner" data-kind="info">Loading simulation...</div>
+
+      <div class="clocks">
+        <div id="card-white" class="clock-card active">
+          <div class="clock-head"><span>WHITE</span><span>Agilus</span></div>
+          <div id="clock-white" class="clock-time">1:00</div>
+          <div id="status-white" class="robot-status">Ready</div>
+        </div>
+        <div id="card-black" class="clock-card">
+          <div class="clock-head"><span>BLACK</span><span>Agilus</span></div>
+          <div id="clock-black" class="clock-time">1:00</div>
+          <div id="status-black" class="robot-status">Ready</div>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="ctrl-group full">
+          <label for="mode-select">Match Mode</label>
+          <select id="mode-select">
+            <option value="human_vs_robot" selected>Human (White) vs. Physical Agilus (Black)</option>
+            <option value="robot_vs_robot">KUKA Agilus vs. KUKA Agilus (Bullet Duel)</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <label for="tc-select">Time Control</label>
+          <select id="tc-select">
+            <option value="60+1" selected>60+1 Bullet</option>
+            <option value="30+0">30+0 Hyper</option>
+            <option value="180+2">180+2 Casual</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <label for="speed-select">Sim Speed</label>
+          <select id="speed-select">
+            <option value="0.5">0.5× Slow-Mo</option>
+            <option value="1.0" selected>1.0× Real-Time</option>
+            <option value="1.5">1.5× Turbo</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" id="human-robot-exec" />
+        <span>White KUKA arm physically plays my moves</span>
+      </label>
+
+      <div class="actions-row">
+        <button id="btn-knock" class="btn btn-chaos">Knock Piece Over!</button>
+        <button id="btn-reset" class="btn btn-secondary">New Game</button>
+      </div>
+
+      <div id="mini-board" class="mini-board" aria-label="Interactive chessboard"></div>
+
+      <div id="move-log" class="move-log"><div class="move-empty">No moves yet</div></div>
+
+      <div class="metrics">
+        <div class="metric"><div class="k">Render</div><div id="metric-fps" class="v">--</div></div>
+        <div class="metric"><div class="k">Physics</div><div id="metric-sim-speed" class="v">--</div></div>
+        <div class="metric"><div class="k">Game</div><div id="metric-moves" class="v">0 plies</div></div>
+        <div class="metric"><div class="k">Recov.</div><div id="metric-recoveries" class="v">0</div></div>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

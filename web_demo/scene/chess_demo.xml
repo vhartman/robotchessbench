@@ -1,0 +1,741 @@
+<mujoco model="chessbench">
+  <compiler angle="radian" autolimits="true" />
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic" impratio="5">
+    <flag multiccd="enable" />
+  </option>
+  <visual>
+    <global offwidth="1280" offheight="960" />
+    <headlight ambient="0.18 0.18 0.20" diffuse="0.12 0.12 0.12" specular="0.05 0.05 0.05" />
+    <quality shadowsize="2048" />
+  </visual>
+  <asset>
+    <texture name="skybox" type="skybox" builtin="gradient" rgb1="0.16 0.19 0.24" rgb2="0.06 0.07 0.10" width="256" height="256" />
+    <texture name="table_tex" type="2d" builtin="flat" rgb1="0.24 0.25 0.28" width="64" height="64" />
+    <material name="table_mat" texture="table_tex" texrepeat="1 1" reflectance="0.04" />
+    <mesh name="staunton_mesh_pawn" file="meshes/staunton_mesh_pawn.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_pawn_0" file="meshes/staunton_col_pawn_0.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_pawn_1" file="meshes/staunton_col_pawn_1.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_pawn_2" file="meshes/staunton_col_pawn_2.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_pawn_3" file="meshes/staunton_col_pawn_3.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_mesh_rook" file="meshes/staunton_mesh_rook.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_rook_0" file="meshes/staunton_col_rook_0.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_rook_1" file="meshes/staunton_col_rook_1.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_rook_2" file="meshes/staunton_col_rook_2.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_rook_3" file="meshes/staunton_col_rook_3.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_rook_4" file="meshes/staunton_col_rook_4.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_rook_5" file="meshes/staunton_col_rook_5.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_rook_6" file="meshes/staunton_col_rook_6.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_rook_7" file="meshes/staunton_col_rook_7.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_rook_8" file="meshes/staunton_col_rook_8.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_rook_9" file="meshes/staunton_col_rook_9.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_mesh_knight" file="meshes/staunton_mesh_knight.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_knight_0" file="meshes/staunton_col_knight_0.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_knight_1" file="meshes/staunton_col_knight_1.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_knight_2" file="meshes/staunton_col_knight_2.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_mesh_bishop" file="meshes/staunton_mesh_bishop.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_bishop_0" file="meshes/staunton_col_bishop_0.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_bishop_1" file="meshes/staunton_col_bishop_1.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_bishop_2" file="meshes/staunton_col_bishop_2.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_bishop_3" file="meshes/staunton_col_bishop_3.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_bishop_4" file="meshes/staunton_col_bishop_4.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_mesh_queen" file="meshes/staunton_mesh_queen.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_queen_0" file="meshes/staunton_col_queen_0.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_queen_1" file="meshes/staunton_col_queen_1.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_queen_2" file="meshes/staunton_col_queen_2.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_queen_3" file="meshes/staunton_col_queen_3.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_queen_4" file="meshes/staunton_col_queen_4.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_queen_5" file="meshes/staunton_col_queen_5.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_queen_6" file="meshes/staunton_col_queen_6.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_mesh_king" file="meshes/staunton_mesh_king.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_king_0" file="meshes/staunton_col_king_0.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_king_1" file="meshes/staunton_col_king_1.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_king_2" file="meshes/staunton_col_king_2.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_king_3" file="meshes/staunton_col_king_3.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="staunton_col_king_4" file="meshes/staunton_col_king_4.stl" scale="1.00000 1.00000 1.00000" />
+    <mesh name="agilus_base" file="meshes/agilus_base.stl" />
+    <mesh name="agilus_turret" file="meshes/agilus_turret.stl" />
+    <mesh name="agilus_lower_arm" file="meshes/agilus_lower_arm.stl" />
+    <mesh name="agilus_forearm" file="meshes/agilus_forearm.stl" />
+  </asset>
+  <worldbody>
+    <light name="key_light" pos="0.35 -0.45 1.55" dir="-0.18 0.22 -1" diffuse="0.58 0.56 0.52" specular="0.14 0.14 0.14" castshadow="true" />
+    <light name="fill_light" pos="-0.4 0.5 1.4" dir="0.2 -0.25 -1" diffuse="0.24 0.26 0.30" specular="0.06 0.06 0.06" castshadow="false" />
+    <geom name="table_top" type="box" pos="0 0 -0.025" size="0.68 0.72 0.025" material="table_mat" condim="4" friction="0.9 0.02 0.01" solref="0.008 1.2" solimp="0.95 0.99 0.001" />
+    <camera name="overhead" pos="0 0 0.88" quat="1 0 0 0" fovy="54" />
+    <camera name="broadcast" pos="0.90 -0.76 0.84" quat="0.786877 0.451015 0.209453 0.365430" fovy="48" />
+    <camera name="board_angled" pos="0.52 -0.38 0.54" quat="0.801735 0.390166 0.198122 0.407111" fovy="43" />
+    <camera name="board_angled_black" pos="-0.52 0.38 0.54" quat="-0.407111 -0.198122 0.390166 0.801735" fovy="43" />
+    <camera name="white_view" pos="0.0 -0.74 0.62" quat="0.896720 0.442597 -0.000000 -0.000000" fovy="48" />
+    <camera name="black_view" pos="0.0 0.74 0.62" quat="-0.000000 0.000000 0.442597 0.896720" fovy="48" />
+    <body name="chess_board" pos="0 0 0">
+      <geom name="board_frame_col" type="box" pos="0 0 0.01000" size="0.22500 0.22500 0.01000" rgba="0.34 0.22 0.13 1.0" condim="4" friction="0.95 0.02 0.01" solref="0.008 1.2" solimp="0.95 0.99 0.001" />
+      <geom name="tile_a1" type="box" pos="-0.17500 -0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_b1" type="box" pos="-0.12500 -0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_c1" type="box" pos="-0.07500 -0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_d1" type="box" pos="-0.02500 -0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_e1" type="box" pos="0.02500 -0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_f1" type="box" pos="0.07500 -0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_g1" type="box" pos="0.12500 -0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_h1" type="box" pos="0.17500 -0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_a2" type="box" pos="-0.17500 -0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_b2" type="box" pos="-0.12500 -0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_c2" type="box" pos="-0.07500 -0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_d2" type="box" pos="-0.02500 -0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_e2" type="box" pos="0.02500 -0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_f2" type="box" pos="0.07500 -0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_g2" type="box" pos="0.12500 -0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_h2" type="box" pos="0.17500 -0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_a3" type="box" pos="-0.17500 -0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_b3" type="box" pos="-0.12500 -0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_c3" type="box" pos="-0.07500 -0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_d3" type="box" pos="-0.02500 -0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_e3" type="box" pos="0.02500 -0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_f3" type="box" pos="0.07500 -0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_g3" type="box" pos="0.12500 -0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_h3" type="box" pos="0.17500 -0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_a4" type="box" pos="-0.17500 -0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_b4" type="box" pos="-0.12500 -0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_c4" type="box" pos="-0.07500 -0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_d4" type="box" pos="-0.02500 -0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_e4" type="box" pos="0.02500 -0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_f4" type="box" pos="0.07500 -0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_g4" type="box" pos="0.12500 -0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_h4" type="box" pos="0.17500 -0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_a5" type="box" pos="-0.17500 0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_b5" type="box" pos="-0.12500 0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_c5" type="box" pos="-0.07500 0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_d5" type="box" pos="-0.02500 0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_e5" type="box" pos="0.02500 0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_f5" type="box" pos="0.07500 0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_g5" type="box" pos="0.12500 0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_h5" type="box" pos="0.17500 0.02500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_a6" type="box" pos="-0.17500 0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_b6" type="box" pos="-0.12500 0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_c6" type="box" pos="-0.07500 0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_d6" type="box" pos="-0.02500 0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_e6" type="box" pos="0.02500 0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_f6" type="box" pos="0.07500 0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_g6" type="box" pos="0.12500 0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_h6" type="box" pos="0.17500 0.07500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_a7" type="box" pos="-0.17500 0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_b7" type="box" pos="-0.12500 0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_c7" type="box" pos="-0.07500 0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_d7" type="box" pos="-0.02500 0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_e7" type="box" pos="0.02500 0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_f7" type="box" pos="0.07500 0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_g7" type="box" pos="0.12500 0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_h7" type="box" pos="0.17500 0.12500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_a8" type="box" pos="-0.17500 0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_b8" type="box" pos="-0.12500 0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_c8" type="box" pos="-0.07500 0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_d8" type="box" pos="-0.02500 0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_e8" type="box" pos="0.02500 0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_f8" type="box" pos="0.07500 0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_g8" type="box" pos="0.12500 0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.90 0.83 0.70 1.0" contype="0" conaffinity="0" />
+      <geom name="tile_h8" type="box" pos="0.17500 0.17500 0.01997" size="0.02500 0.02500 0.00008" rgba="0.46 0.31 0.20 1.0" contype="0" conaffinity="0" />
+    </body>
+    <body name="white_capture_tray" pos="-0.3650 -0.1250 0">
+      <geom name="white_capture_tray_floor" type="box" pos="0 0 0.003" size="0.095 0.095 0.003" rgba="0.28 0.30 0.34 1.0" condim="4" friction="1.1 0.02 0.01" />
+      <geom name="white_capture_tray_wall_0" type="box" pos="0.0920 0.0000 0.010" size="0.0030 0.0950 0.010" rgba="0.36 0.38 0.42 1.0" />
+      <geom name="white_capture_tray_wall_1" type="box" pos="-0.0920 0.0000 0.010" size="0.0030 0.0950 0.010" rgba="0.36 0.38 0.42 1.0" />
+      <geom name="white_capture_tray_wall_2" type="box" pos="0.0000 0.0920 0.010" size="0.0950 0.0030 0.010" rgba="0.36 0.38 0.42 1.0" />
+      <geom name="white_capture_tray_wall_3" type="box" pos="0.0000 -0.0920 0.010" size="0.0950 0.0030 0.010" rgba="0.36 0.38 0.42 1.0" />
+    </body>
+    <body name="black_capture_tray" pos="-0.3650 0.1250 0">
+      <geom name="black_capture_tray_floor" type="box" pos="0 0 0.003" size="0.095 0.095 0.003" rgba="0.28 0.30 0.34 1.0" condim="4" friction="1.1 0.02 0.01" />
+      <geom name="black_capture_tray_wall_0" type="box" pos="0.0920 0.0000 0.010" size="0.0030 0.0950 0.010" rgba="0.36 0.38 0.42 1.0" />
+      <geom name="black_capture_tray_wall_1" type="box" pos="-0.0920 0.0000 0.010" size="0.0030 0.0950 0.010" rgba="0.36 0.38 0.42 1.0" />
+      <geom name="black_capture_tray_wall_2" type="box" pos="0.0000 0.0920 0.010" size="0.0950 0.0030 0.010" rgba="0.36 0.38 0.42 1.0" />
+      <geom name="black_capture_tray_wall_3" type="box" pos="0.0000 -0.0920 0.010" size="0.0950 0.0030 0.010" rgba="0.36 0.38 0.42 1.0" />
+    </body>
+    <body name="chess_clock" pos="0.3350 0.0000 0">
+      <geom name="clock_housing" type="box" pos="0 0 0.022" size="0.052 0.130 0.022" rgba="0.16 0.17 0.20 1.0" />
+      <body name="white_clock_btn_body" pos="0 -0.0750 0.044" gravcomp="1">
+        <joint name="white_clock_btn_joint" type="slide" axis="0 0 -1" range="0.000 0.012" stiffness="140.0" damping="7.0" armature="0.005" />
+        <geom name="white_clock_btn_geom" type="cylinder" pos="0 0 0.006" size="0.032 0.006" mass="0.04" rgba="0.90 0.88 0.82 1.0" friction="0.8 0.01 0.01" />
+      </body>
+      <geom name="white_clock_led" type="box" pos="-0.032 -0.0315 0.045" size="0.008 0.018 0.002" rgba="0.15 0.85 0.30 1.0" contype="0" conaffinity="0" />
+      <body name="black_clock_btn_body" pos="0 0.0750 0.044" gravcomp="1">
+        <joint name="black_clock_btn_joint" type="slide" axis="0 0 -1" range="0.000 0.012" stiffness="140.0" damping="7.0" armature="0.005" />
+        <geom name="black_clock_btn_geom" type="cylinder" pos="0 0 0.006" size="0.032 0.006" mass="0.04" rgba="0.28 0.30 0.35 1.0" friction="0.8 0.01 0.01" />
+      </body>
+      <geom name="black_clock_led" type="box" pos="-0.032 0.0315 0.045" size="0.008 0.018 0.002" rgba="0.25 0.25 0.28 1.0" contype="0" conaffinity="0" />
+    </body>
+    <body name="piece_w_R_a1_0" pos="-0.17500 -0.17500 0.02030">
+      <freejoint name="piece_w_R_a1_0_joint" />
+      <geom name="piece_w_R_a1_0_vis" type="mesh" mesh="staunton_mesh_rook" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_R_a1_0_base_col" type="cylinder" mass="0.01908" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01300 0.00500" />
+      <geom name="piece_w_R_a1_0_base_sph_col" type="sphere" mass="0.00072" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01340" size="0.01270" />
+      <geom name="piece_w_R_a1_0_hull_0_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_0" />
+      <geom name="piece_w_R_a1_0_hull_1_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_1" />
+      <geom name="piece_w_R_a1_0_hull_2_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_2" />
+      <geom name="piece_w_R_a1_0_hull_3_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_3" />
+      <geom name="piece_w_R_a1_0_hull_4_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_4" />
+      <geom name="piece_w_R_a1_0_hull_5_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_5" />
+      <geom name="piece_w_R_a1_0_hull_6_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_6" />
+      <geom name="piece_w_R_a1_0_hull_7_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_7" />
+      <geom name="piece_w_R_a1_0_hull_8_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_8" />
+      <geom name="piece_w_R_a1_0_hull_9_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_9" />
+    </body>
+    <body name="piece_w_N_b1_0" pos="-0.12500 -0.17500 0.02030" quat="0.492881 0 0 0.870097">
+      <freejoint name="piece_w_N_b1_0_joint" />
+      <geom name="piece_w_N_b1_0_vis" type="mesh" mesh="staunton_mesh_knight" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_N_b1_0_base_col" type="cylinder" mass="0.01972" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01280 0.00500" />
+      <geom name="piece_w_N_b1_0_base_sph_col" type="sphere" mass="0.00068" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01320" size="0.01250" />
+      <geom name="piece_w_N_b1_0_hull_0_col" type="mesh" mass="0.00453" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_knight_0" />
+      <geom name="piece_w_N_b1_0_hull_1_col" type="mesh" mass="0.00453" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_knight_1" />
+      <geom name="piece_w_N_b1_0_hull_2_col" type="mesh" mass="0.00453" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_knight_2" />
+    </body>
+    <body name="piece_w_B_c1_0" pos="-0.07500 -0.17500 0.02030">
+      <freejoint name="piece_w_B_c1_0_joint" />
+      <geom name="piece_w_B_c1_0_vis" type="mesh" mesh="staunton_mesh_bishop" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_B_c1_0_base_col" type="cylinder" mass="0.01802" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01280 0.00500" />
+      <geom name="piece_w_B_c1_0_base_sph_col" type="sphere" mass="0.00068" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01320" size="0.01250" />
+      <geom name="piece_w_B_c1_0_hull_0_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_0" />
+      <geom name="piece_w_B_c1_0_hull_1_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_1" />
+      <geom name="piece_w_B_c1_0_hull_2_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_2" />
+      <geom name="piece_w_B_c1_0_hull_3_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_3" />
+      <geom name="piece_w_B_c1_0_hull_4_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_4" />
+    </body>
+    <body name="piece_w_Q_d1_0" pos="-0.02500 -0.17500 0.02030">
+      <freejoint name="piece_w_Q_d1_0_joint" />
+      <geom name="piece_w_Q_d1_0_vis" type="mesh" mesh="staunton_mesh_queen" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_Q_d1_0_base_col" type="cylinder" mass="0.02226" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01380 0.00500" />
+      <geom name="piece_w_Q_d1_0_base_sph_col" type="sphere" mass="0.00084" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01420" size="0.01350" />
+      <geom name="piece_w_Q_d1_0_hull_0_col" type="mesh" mass="0.00270" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_queen_0" />
+      <geom name="piece_w_Q_d1_0_hull_1_col" type="mesh" mass="0.00270" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_queen_1" />
+      <geom name="piece_w_Q_d1_0_hull_2_col" type="mesh" mass="0.00270" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_queen_2" />
+      <geom name="piece_w_Q_d1_0_hull_3_col" type="mesh" mass="0.00270" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_queen_3" />
+      <geom name="piece_w_Q_d1_0_hull_4_col" type="mesh" mass="0.00270" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_queen_4" />
+      <geom name="piece_w_Q_d1_0_hull_5_col" type="mesh" mass="0.00270" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_queen_5" />
+      <geom name="piece_w_Q_d1_0_hull_6_col" type="mesh" mass="0.00270" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_queen_6" />
+    </body>
+    <body name="piece_w_K_e1_0" pos="0.02500 -0.17500 0.02030" quat="0.889111 0 0 0.457692">
+      <freejoint name="piece_w_K_e1_0_joint" />
+      <geom name="piece_w_K_e1_0_vis" type="mesh" mesh="staunton_mesh_king" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_K_e1_0_base_col" type="cylinder" mass="0.02438" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01420 0.00500" />
+      <geom name="piece_w_K_e1_0_base_sph_col" type="sphere" mass="0.00092" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01460" size="0.01390" />
+      <geom name="piece_w_K_e1_0_hull_0_col" type="mesh" mass="0.00414" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_king_0" />
+      <geom name="piece_w_K_e1_0_hull_1_col" type="mesh" mass="0.00414" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_king_1" />
+      <geom name="piece_w_K_e1_0_hull_2_col" type="mesh" mass="0.00414" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_king_2" />
+      <geom name="piece_w_K_e1_0_hull_3_col" type="mesh" mass="0.00414" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_king_3" />
+      <geom name="piece_w_K_e1_0_hull_4_col" type="mesh" mass="0.00414" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_king_4" />
+    </body>
+    <body name="piece_w_B_f1_1" pos="0.07500 -0.17500 0.02030">
+      <freejoint name="piece_w_B_f1_1_joint" />
+      <geom name="piece_w_B_f1_1_vis" type="mesh" mesh="staunton_mesh_bishop" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_B_f1_1_base_col" type="cylinder" mass="0.01802" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01280 0.00500" />
+      <geom name="piece_w_B_f1_1_base_sph_col" type="sphere" mass="0.00068" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01320" size="0.01250" />
+      <geom name="piece_w_B_f1_1_hull_0_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_0" />
+      <geom name="piece_w_B_f1_1_hull_1_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_1" />
+      <geom name="piece_w_B_f1_1_hull_2_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_2" />
+      <geom name="piece_w_B_f1_1_hull_3_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_3" />
+      <geom name="piece_w_B_f1_1_hull_4_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_4" />
+    </body>
+    <body name="piece_w_N_g1_1" pos="0.12500 -0.17500 0.02030" quat="0.836244 0 0 0.548357">
+      <freejoint name="piece_w_N_g1_1_joint" />
+      <geom name="piece_w_N_g1_1_vis" type="mesh" mesh="staunton_mesh_knight" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_N_g1_1_base_col" type="cylinder" mass="0.01972" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01280 0.00500" />
+      <geom name="piece_w_N_g1_1_base_sph_col" type="sphere" mass="0.00068" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01320" size="0.01250" />
+      <geom name="piece_w_N_g1_1_hull_0_col" type="mesh" mass="0.00453" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_knight_0" />
+      <geom name="piece_w_N_g1_1_hull_1_col" type="mesh" mass="0.00453" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_knight_1" />
+      <geom name="piece_w_N_g1_1_hull_2_col" type="mesh" mass="0.00453" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_knight_2" />
+    </body>
+    <body name="piece_w_R_h1_1" pos="0.17500 -0.17500 0.02030">
+      <freejoint name="piece_w_R_h1_1_joint" />
+      <geom name="piece_w_R_h1_1_vis" type="mesh" mesh="staunton_mesh_rook" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_R_h1_1_base_col" type="cylinder" mass="0.01908" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01300 0.00500" />
+      <geom name="piece_w_R_h1_1_base_sph_col" type="sphere" mass="0.00072" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01340" size="0.01270" />
+      <geom name="piece_w_R_h1_1_hull_0_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_0" />
+      <geom name="piece_w_R_h1_1_hull_1_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_1" />
+      <geom name="piece_w_R_h1_1_hull_2_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_2" />
+      <geom name="piece_w_R_h1_1_hull_3_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_3" />
+      <geom name="piece_w_R_h1_1_hull_4_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_4" />
+      <geom name="piece_w_R_h1_1_hull_5_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_5" />
+      <geom name="piece_w_R_h1_1_hull_6_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_6" />
+      <geom name="piece_w_R_h1_1_hull_7_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_7" />
+      <geom name="piece_w_R_h1_1_hull_8_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_8" />
+      <geom name="piece_w_R_h1_1_hull_9_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_9" />
+    </body>
+    <body name="piece_w_P_a2_0" pos="-0.17500 -0.12500 0.02030">
+      <freejoint name="piece_w_P_a2_0_joint" />
+      <geom name="piece_w_P_a2_0_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_P_a2_0_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_w_P_a2_0_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_w_P_a2_0_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_w_P_a2_0_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_w_P_a2_0_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_w_P_a2_0_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_w_P_b2_1" pos="-0.12500 -0.12500 0.02030">
+      <freejoint name="piece_w_P_b2_1_joint" />
+      <geom name="piece_w_P_b2_1_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_P_b2_1_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_w_P_b2_1_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_w_P_b2_1_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_w_P_b2_1_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_w_P_b2_1_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_w_P_b2_1_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_w_P_c2_2" pos="-0.07500 -0.12500 0.02030">
+      <freejoint name="piece_w_P_c2_2_joint" />
+      <geom name="piece_w_P_c2_2_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_P_c2_2_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_w_P_c2_2_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_w_P_c2_2_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_w_P_c2_2_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_w_P_c2_2_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_w_P_c2_2_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_w_P_d2_3" pos="-0.02500 -0.12500 0.02030">
+      <freejoint name="piece_w_P_d2_3_joint" />
+      <geom name="piece_w_P_d2_3_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_P_d2_3_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_w_P_d2_3_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_w_P_d2_3_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_w_P_d2_3_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_w_P_d2_3_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_w_P_d2_3_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_w_P_e2_4" pos="0.02500 -0.12500 0.02030">
+      <freejoint name="piece_w_P_e2_4_joint" />
+      <geom name="piece_w_P_e2_4_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_P_e2_4_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_w_P_e2_4_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_w_P_e2_4_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_w_P_e2_4_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_w_P_e2_4_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_w_P_e2_4_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_w_P_f2_5" pos="0.07500 -0.12500 0.02030">
+      <freejoint name="piece_w_P_f2_5_joint" />
+      <geom name="piece_w_P_f2_5_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_P_f2_5_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_w_P_f2_5_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_w_P_f2_5_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_w_P_f2_5_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_w_P_f2_5_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_w_P_f2_5_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_w_P_g2_6" pos="0.12500 -0.12500 0.02030">
+      <freejoint name="piece_w_P_g2_6_joint" />
+      <geom name="piece_w_P_g2_6_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_P_g2_6_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_w_P_g2_6_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_w_P_g2_6_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_w_P_g2_6_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_w_P_g2_6_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_w_P_g2_6_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_w_P_h2_7" pos="0.17500 -0.12500 0.02030">
+      <freejoint name="piece_w_P_h2_7_joint" />
+      <geom name="piece_w_P_h2_7_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.93 0.90 0.82 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_w_P_h2_7_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_w_P_h2_7_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_w_P_h2_7_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_w_P_h2_7_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_w_P_h2_7_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_w_P_h2_7_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_b_P_a7_0" pos="-0.17500 0.12500 0.02030">
+      <freejoint name="piece_b_P_a7_0_joint" />
+      <geom name="piece_b_P_a7_0_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_P_a7_0_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_b_P_a7_0_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_b_P_a7_0_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_b_P_a7_0_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_b_P_a7_0_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_b_P_a7_0_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_b_P_b7_1" pos="-0.12500 0.12500 0.02030">
+      <freejoint name="piece_b_P_b7_1_joint" />
+      <geom name="piece_b_P_b7_1_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_P_b7_1_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_b_P_b7_1_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_b_P_b7_1_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_b_P_b7_1_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_b_P_b7_1_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_b_P_b7_1_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_b_P_c7_2" pos="-0.07500 0.12500 0.02030">
+      <freejoint name="piece_b_P_c7_2_joint" />
+      <geom name="piece_b_P_c7_2_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_P_c7_2_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_b_P_c7_2_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_b_P_c7_2_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_b_P_c7_2_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_b_P_c7_2_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_b_P_c7_2_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_b_P_d7_3" pos="-0.02500 0.12500 0.02030">
+      <freejoint name="piece_b_P_d7_3_joint" />
+      <geom name="piece_b_P_d7_3_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_P_d7_3_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_b_P_d7_3_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_b_P_d7_3_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_b_P_d7_3_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_b_P_d7_3_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_b_P_d7_3_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_b_P_e7_4" pos="0.02500 0.12500 0.02030">
+      <freejoint name="piece_b_P_e7_4_joint" />
+      <geom name="piece_b_P_e7_4_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_P_e7_4_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_b_P_e7_4_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_b_P_e7_4_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_b_P_e7_4_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_b_P_e7_4_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_b_P_e7_4_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_b_P_f7_5" pos="0.07500 0.12500 0.02030">
+      <freejoint name="piece_b_P_f7_5_joint" />
+      <geom name="piece_b_P_f7_5_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_P_f7_5_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_b_P_f7_5_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_b_P_f7_5_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_b_P_f7_5_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_b_P_f7_5_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_b_P_f7_5_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_b_P_g7_6" pos="0.12500 0.12500 0.02030">
+      <freejoint name="piece_b_P_g7_6_joint" />
+      <geom name="piece_b_P_g7_6_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_P_g7_6_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_b_P_g7_6_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_b_P_g7_6_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_b_P_g7_6_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_b_P_g7_6_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_b_P_g7_6_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_b_P_h7_7" pos="0.17500 0.12500 0.02030">
+      <freejoint name="piece_b_P_h7_7_joint" />
+      <geom name="piece_b_P_h7_7_vis" type="mesh" mesh="staunton_mesh_pawn" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_P_h7_7_base_col" type="cylinder" mass="0.01378" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01180 0.00500" />
+      <geom name="piece_b_P_h7_7_base_sph_col" type="sphere" mass="0.00052" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01220" size="0.01150" />
+      <geom name="piece_b_P_h7_7_hull_0_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_0" />
+      <geom name="piece_b_P_h7_7_hull_1_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_1" />
+      <geom name="piece_b_P_h7_7_hull_2_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_2" />
+      <geom name="piece_b_P_h7_7_hull_3_col" type="mesh" mass="0.00293" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_pawn_3" />
+    </body>
+    <body name="piece_b_R_a8_0" pos="-0.17500 0.17500 0.02030">
+      <freejoint name="piece_b_R_a8_0_joint" />
+      <geom name="piece_b_R_a8_0_vis" type="mesh" mesh="staunton_mesh_rook" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_R_a8_0_base_col" type="cylinder" mass="0.01908" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01300 0.00500" />
+      <geom name="piece_b_R_a8_0_base_sph_col" type="sphere" mass="0.00072" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01340" size="0.01270" />
+      <geom name="piece_b_R_a8_0_hull_0_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_0" />
+      <geom name="piece_b_R_a8_0_hull_1_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_1" />
+      <geom name="piece_b_R_a8_0_hull_2_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_2" />
+      <geom name="piece_b_R_a8_0_hull_3_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_3" />
+      <geom name="piece_b_R_a8_0_hull_4_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_4" />
+      <geom name="piece_b_R_a8_0_hull_5_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_5" />
+      <geom name="piece_b_R_a8_0_hull_6_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_6" />
+      <geom name="piece_b_R_a8_0_hull_7_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_7" />
+      <geom name="piece_b_R_a8_0_hull_8_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_8" />
+      <geom name="piece_b_R_a8_0_hull_9_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_9" />
+    </body>
+    <body name="piece_b_N_b8_0" pos="-0.12500 0.17500 0.02030" quat="0.870097 0 0 -0.492881">
+      <freejoint name="piece_b_N_b8_0_joint" />
+      <geom name="piece_b_N_b8_0_vis" type="mesh" mesh="staunton_mesh_knight" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_N_b8_0_base_col" type="cylinder" mass="0.01972" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01280 0.00500" />
+      <geom name="piece_b_N_b8_0_base_sph_col" type="sphere" mass="0.00068" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01320" size="0.01250" />
+      <geom name="piece_b_N_b8_0_hull_0_col" type="mesh" mass="0.00453" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_knight_0" />
+      <geom name="piece_b_N_b8_0_hull_1_col" type="mesh" mass="0.00453" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_knight_1" />
+      <geom name="piece_b_N_b8_0_hull_2_col" type="mesh" mass="0.00453" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_knight_2" />
+    </body>
+    <body name="piece_b_B_c8_0" pos="-0.07500 0.17500 0.02030">
+      <freejoint name="piece_b_B_c8_0_joint" />
+      <geom name="piece_b_B_c8_0_vis" type="mesh" mesh="staunton_mesh_bishop" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_B_c8_0_base_col" type="cylinder" mass="0.01802" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01280 0.00500" />
+      <geom name="piece_b_B_c8_0_base_sph_col" type="sphere" mass="0.00068" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01320" size="0.01250" />
+      <geom name="piece_b_B_c8_0_hull_0_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_0" />
+      <geom name="piece_b_B_c8_0_hull_1_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_1" />
+      <geom name="piece_b_B_c8_0_hull_2_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_2" />
+      <geom name="piece_b_B_c8_0_hull_3_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_3" />
+      <geom name="piece_b_B_c8_0_hull_4_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_4" />
+    </body>
+    <body name="piece_b_Q_d8_0" pos="-0.02500 0.17500 0.02030">
+      <freejoint name="piece_b_Q_d8_0_joint" />
+      <geom name="piece_b_Q_d8_0_vis" type="mesh" mesh="staunton_mesh_queen" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_Q_d8_0_base_col" type="cylinder" mass="0.02226" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01380 0.00500" />
+      <geom name="piece_b_Q_d8_0_base_sph_col" type="sphere" mass="0.00084" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01420" size="0.01350" />
+      <geom name="piece_b_Q_d8_0_hull_0_col" type="mesh" mass="0.00270" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_queen_0" />
+      <geom name="piece_b_Q_d8_0_hull_1_col" type="mesh" mass="0.00270" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_queen_1" />
+      <geom name="piece_b_Q_d8_0_hull_2_col" type="mesh" mass="0.00270" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_queen_2" />
+      <geom name="piece_b_Q_d8_0_hull_3_col" type="mesh" mass="0.00270" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_queen_3" />
+      <geom name="piece_b_Q_d8_0_hull_4_col" type="mesh" mass="0.00270" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_queen_4" />
+      <geom name="piece_b_Q_d8_0_hull_5_col" type="mesh" mass="0.00270" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_queen_5" />
+      <geom name="piece_b_Q_d8_0_hull_6_col" type="mesh" mass="0.00270" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_queen_6" />
+    </body>
+    <body name="piece_b_K_e8_0" pos="0.02500 0.17500 0.02030" quat="0.457692 0 0 -0.889111">
+      <freejoint name="piece_b_K_e8_0_joint" />
+      <geom name="piece_b_K_e8_0_vis" type="mesh" mesh="staunton_mesh_king" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_K_e8_0_base_col" type="cylinder" mass="0.02438" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01420 0.00500" />
+      <geom name="piece_b_K_e8_0_base_sph_col" type="sphere" mass="0.00092" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01460" size="0.01390" />
+      <geom name="piece_b_K_e8_0_hull_0_col" type="mesh" mass="0.00414" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_king_0" />
+      <geom name="piece_b_K_e8_0_hull_1_col" type="mesh" mass="0.00414" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_king_1" />
+      <geom name="piece_b_K_e8_0_hull_2_col" type="mesh" mass="0.00414" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_king_2" />
+      <geom name="piece_b_K_e8_0_hull_3_col" type="mesh" mass="0.00414" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_king_3" />
+      <geom name="piece_b_K_e8_0_hull_4_col" type="mesh" mass="0.00414" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_king_4" />
+    </body>
+    <body name="piece_b_B_f8_1" pos="0.07500 0.17500 0.02030">
+      <freejoint name="piece_b_B_f8_1_joint" />
+      <geom name="piece_b_B_f8_1_vis" type="mesh" mesh="staunton_mesh_bishop" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_B_f8_1_base_col" type="cylinder" mass="0.01802" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01280 0.00500" />
+      <geom name="piece_b_B_f8_1_base_sph_col" type="sphere" mass="0.00068" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01320" size="0.01250" />
+      <geom name="piece_b_B_f8_1_hull_0_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_0" />
+      <geom name="piece_b_B_f8_1_hull_1_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_1" />
+      <geom name="piece_b_B_f8_1_hull_2_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_2" />
+      <geom name="piece_b_B_f8_1_hull_3_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_3" />
+      <geom name="piece_b_B_f8_1_hull_4_col" type="mesh" mass="0.00306" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_bishop_4" />
+    </body>
+    <body name="piece_b_N_g8_1" pos="0.12500 0.17500 0.02030" quat="0.548357 0 0 -0.836244">
+      <freejoint name="piece_b_N_g8_1_joint" />
+      <geom name="piece_b_N_g8_1_vis" type="mesh" mesh="staunton_mesh_knight" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_N_g8_1_base_col" type="cylinder" mass="0.01972" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01280 0.00500" />
+      <geom name="piece_b_N_g8_1_base_sph_col" type="sphere" mass="0.00068" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01320" size="0.01250" />
+      <geom name="piece_b_N_g8_1_hull_0_col" type="mesh" mass="0.00453" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_knight_0" />
+      <geom name="piece_b_N_g8_1_hull_1_col" type="mesh" mass="0.00453" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_knight_1" />
+      <geom name="piece_b_N_g8_1_hull_2_col" type="mesh" mass="0.00453" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_knight_2" />
+    </body>
+    <body name="piece_b_R_h8_1" pos="0.17500 0.17500 0.02030">
+      <freejoint name="piece_b_R_h8_1_joint" />
+      <geom name="piece_b_R_h8_1_vis" type="mesh" mesh="staunton_mesh_rook" rgba="0.18 0.19 0.22 1.0" contype="0" conaffinity="0" mass="0" />
+      <geom name="piece_b_R_h8_1_base_col" type="cylinder" mass="0.01908" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.00500" size="0.01300 0.00500" />
+      <geom name="piece_b_R_h8_1_base_sph_col" type="sphere" mass="0.00072" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" pos="0 0 0.01340" size="0.01270" />
+      <geom name="piece_b_R_h8_1_hull_0_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_0" />
+      <geom name="piece_b_R_h8_1_hull_1_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_1" />
+      <geom name="piece_b_R_h8_1_hull_2_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_2" />
+      <geom name="piece_b_R_h8_1_hull_3_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_3" />
+      <geom name="piece_b_R_h8_1_hull_4_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_4" />
+      <geom name="piece_b_R_h8_1_hull_5_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_5" />
+      <geom name="piece_b_R_h8_1_hull_6_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_6" />
+      <geom name="piece_b_R_h8_1_hull_7_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_7" />
+      <geom name="piece_b_R_h8_1_hull_8_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_8" />
+      <geom name="piece_b_R_h8_1_hull_9_col" type="mesh" mass="0.00162" group="3" rgba="0 0 0 0" condim="4" friction="1.45 0.030 0.012" solref="0.008 1.2" solimp="0.95 0.99 0.001" mesh="staunton_col_rook_9" />
+    </body>
+    <body name="white_base" pos="0.0000 -0.3450 0.0000" quat="0.707107 0 0 0.707107">
+      <geom name="white_base_vis" type="mesh" mesh="agilus_base" rgba="0.17 0.19 0.22 1.0" contype="0" conaffinity="0" />
+      <geom name="white_base_col" type="cylinder" pos="0 0 0.065" size="0.056 0.065" rgba="0.17 0.19 0.22 1.0" group="3" />
+      <body name="white_ag_link1" pos="0 0 0.130" gravcomp="1">
+        <joint name="white_ag_j1" type="hinge" axis="0 0 1" range="-3.14 3.14" damping="1.2" armature="0.014" />
+        <geom name="white_ag_l1_vis" type="mesh" mesh="agilus_turret" rgba="0.95 0.42 0.08 1.0" contype="0" conaffinity="0" />
+        <geom name="white_ag_l1_col" type="capsule" fromto="0 0 0.01 0.025 0 0.11" size="0.044" mass="2.1" group="3" />
+        <body name="white_ag_link2" pos="0.025 0 0.115" gravcomp="1">
+          <joint name="white_ag_j2" type="hinge" axis="0 1 0" range="-1.85 2.45" damping="1.4" armature="0.015" />
+          <geom name="white_ag_l2_vis" type="mesh" mesh="agilus_lower_arm" rgba="0.95 0.42 0.08 1.0" contype="0" conaffinity="0" />
+          <geom name="white_ag_l2_stripe" type="box" pos="0 0.039 0.147" size="0.012 0.002 0.075" rgba="0.92 0.55 0.20 1.0" contype="0" conaffinity="0" />
+          <geom name="white_ag_l2_col" type="capsule" fromto="0 0 0 0 0 0.310" size="0.035" mass="1.45" group="3" />
+          <body name="white_ag_link3" pos="0 0 0.310" gravcomp="1">
+            <joint name="white_ag_j3" type="hinge" axis="0 1 0" range="-1.60 3.10" damping="1.0" armature="0.011" />
+            <geom name="white_ag_l3_vis" type="mesh" mesh="agilus_forearm" rgba="0.91 0.92 0.94 1.0" contype="0" conaffinity="0" />
+            <geom name="white_ag_l3_col" type="capsule" fromto="0 0 0 0 0 0.305" size="0.028" mass="0.95" group="3" />
+            <body name="white_ag_wrist1" pos="0 0 0.305" gravcomp="1">
+              <joint name="white_ag_j4" type="hinge" axis="0 1 0" range="-3.14 3.14" damping="1.5" armature="0.020" />
+              <geom name="white_ag_w1_joint_vis" type="sphere" pos="0 0 0" size="0.029" rgba="0.17 0.19 0.22 1.0" contype="0" conaffinity="0" />
+              <geom name="white_ag_w1_housing_vis" type="capsule" fromto="0 0 0 0 0 0.038" size="0.024" rgba="0.17 0.19 0.22 1.0" contype="0" conaffinity="0" />
+              <geom name="white_ag_w1_geom" type="cylinder" pos="0 0 0.018" size="0.025 0.022" mass="0.45" rgba="0.17 0.19 0.22 1.0" group="3" />
+              <body name="white_ag_wrist2" pos="0 0 0.038" gravcomp="1">
+                <joint name="white_ag_j5" type="hinge" axis="1 0 0" range="-2.60 2.60" damping="1.2" armature="0.016" />
+                <geom name="white_ag_w2_knuckle_vis" type="sphere" pos="0 0 0" size="0.0255" rgba="0.95 0.42 0.08 1.0" contype="0" conaffinity="0" />
+                <geom name="white_ag_w2_neck_vis" type="cylinder" pos="0 0 0.014" size="0.0225 0.014" rgba="0.95 0.42 0.08 1.0" contype="0" conaffinity="0" />
+                <geom name="white_ag_w2_geom" type="cylinder" pos="0 0 0.014" size="0.023 0.016" mass="0.35" rgba="0.95 0.42 0.08 1.0" group="3" />
+                <body name="white_ag_wrist3" pos="0 0 0.028" gravcomp="1">
+                  <joint name="white_ag_j6" type="hinge" axis="0 0 1" range="-6.283 6.283" damping="0.8" armature="0.012" />
+                  <geom name="white_ag_w3_flange" type="cylinder" pos="0 0 0.005" size="0.022 0.005" mass="0.18" rgba="0.76 0.78 0.80 1.0" />
+                  <body name="white_flange" pos="0 0 0.010" gravcomp="1">
+                    <body name="white_gripper_base" pos="0 0 0" gravcomp="1">
+                      <geom name="white_finray_collar" type="cylinder" pos="0 0 0.006" size="0.022 0.006" mass="0.05" rgba="0.22 0.24 0.27 1.0" contype="0" conaffinity="0" />
+                      <geom name="white_gripper_palm" type="box" pos="0 0 0.025" size="0.0165 0.030 0.0135" mass="0.20" rgba="0.72 0.75 0.79 1.0" />
+                      <geom name="white_finray_accent_f" type="box" pos="0.0168 0 0.025" size="0.0012 0.022 0.0040" rgba="0.06 0.74 0.78 1.0" contype="0" conaffinity="0" />
+                      <geom name="white_finray_accent_b" type="box" pos="-0.0168 0 0.025" size="0.0012 0.022 0.0040" rgba="0.06 0.74 0.78 1.0" contype="0" conaffinity="0" />
+                      <camera name="white_wrist" pos="0.032 0 0.018" quat="0 1 0 0" fovy="62" />
+                      <site name="white_ee_site" pos="0 0 0.0950" size="0.004" rgba="0.1 0.9 0.3 0.0" />
+                      <body name="white_left_finger" pos="0 0 0.042" gravcomp="1">
+                        <joint name="white_finger_left_joint" type="slide" axis="0 1 0" range="0.000 0.0230" damping="4.0" armature="0.01" />
+                        <geom name="white_left_finger_shank" type="box" pos="0 0.0032 0.012" size="0.0082 0.0016 0.012" mass="0.018" rgba="0.18 0.22 0.25 1.0" />
+                        <geom name="white_left_finray_outer_prox" type="box" pos="0 0.0112 0.012" euler="9.5 0 0" size="0.0084 0.0013 0.011" rgba="0.06 0.74 0.78 1.0" contype="0" conaffinity="0" />
+                        <geom name="white_left_finray_rib0" type="box" pos="0 0.0076 0.008" size="0.0080 0.0036 0.0011" rgba="0.06 0.74 0.78 1.0" contype="0" conaffinity="0" />
+                        <body name="white_left_finray_tip" pos="0 0 0.022" gravcomp="1">
+                          <joint name="white_finray_left_flex" type="hinge" axis="1 0 0" range="-0.36 0.36" stiffness="2.4" damping="0.45" armature="0.012" />
+                          <geom name="white_left_finray_spine" type="box" pos="0 0.0030 0.020" size="0.0082 0.0014 0.020" mass="0.012" rgba="0.10 0.62 0.66 1.0" />
+                          <geom name="white_left_finger_pad" type="box" pos="0 0.0012 0.028" size="0.0086 0.0012 0.014" mass="0.010" rgba="0.10 0.14 0.16 1.0" condim="4" friction="2.10 0.05 0.025" solref="0.005 1.1" solimp="0.95 0.99 0.001" />
+                          <geom name="white_left_finray_outer_dist" type="box" pos="0 0.0064 0.020" euler="9.5 0 0" size="0.0084 0.0013 0.0205" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                          <geom name="white_left_finray_rib1" type="box" pos="0 0.0060 0.0070" size="0.0080 0.0028 0.0011" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                          <geom name="white_left_finray_rib2" type="box" pos="0 0.0051 0.0180" size="0.0080 0.0021 0.0011" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                          <geom name="white_left_finray_rib3" type="box" pos="0 0.0042 0.0290" size="0.0080 0.0014 0.0011" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                        </body>
+                      </body>
+                      <body name="white_right_finger" pos="0 0 0.042" gravcomp="1">
+                        <joint name="white_finger_right_joint" type="slide" axis="0 -1 0" range="0.000 0.0230" damping="4.0" armature="0.01" />
+                        <geom name="white_right_finger_shank" type="box" pos="0 -0.0032 0.012" size="0.0082 0.0016 0.012" mass="0.018" rgba="0.18 0.22 0.25 1.0" />
+                        <geom name="white_right_finray_outer_prox" type="box" pos="0 -0.0112 0.012" euler="-9.5 0 0" size="0.0084 0.0013 0.011" rgba="0.06 0.74 0.78 1.0" contype="0" conaffinity="0" />
+                        <geom name="white_right_finray_rib0" type="box" pos="0 -0.0076 0.008" size="0.0080 0.0036 0.0011" rgba="0.06 0.74 0.78 1.0" contype="0" conaffinity="0" />
+                        <body name="white_right_finray_tip" pos="0 0 0.022" gravcomp="1">
+                          <joint name="white_finray_right_flex" type="hinge" axis="1 0 0" range="-0.36 0.36" stiffness="2.4" damping="0.45" armature="0.012" />
+                          <geom name="white_right_finray_spine" type="box" pos="0 -0.0030 0.020" size="0.0082 0.0014 0.020" mass="0.012" rgba="0.10 0.62 0.66 1.0" />
+                          <geom name="white_right_finger_pad" type="box" pos="0 -0.0012 0.028" size="0.0086 0.0012 0.014" mass="0.010" rgba="0.10 0.14 0.16 1.0" condim="4" friction="2.10 0.05 0.025" solref="0.005 1.1" solimp="0.95 0.99 0.001" />
+                          <geom name="white_right_finray_outer_dist" type="box" pos="0 -0.0064 0.020" euler="-9.5 0 0" size="0.0084 0.0013 0.0205" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                          <geom name="white_right_finray_rib1" type="box" pos="0 -0.0060 0.0070" size="0.0080 0.0028 0.0011" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                          <geom name="white_right_finray_rib2" type="box" pos="0 -0.0051 0.0180" size="0.0080 0.0021 0.0011" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                          <geom name="white_right_finray_rib3" type="box" pos="0 -0.0042 0.0290" size="0.0080 0.0014 0.0011" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="black_base" pos="0.0000 0.3450 0.0000" quat="0.707107 0 0 -0.707107">
+      <geom name="black_base_vis" type="mesh" mesh="agilus_base" rgba="0.17 0.19 0.22 1.0" contype="0" conaffinity="0" />
+      <geom name="black_base_col" type="cylinder" pos="0 0 0.065" size="0.056 0.065" rgba="0.17 0.19 0.22 1.0" group="3" />
+      <body name="black_ag_link1" pos="0 0 0.130" gravcomp="1">
+        <joint name="black_ag_j1" type="hinge" axis="0 0 1" range="-3.14 3.14" damping="1.2" armature="0.014" />
+        <geom name="black_ag_l1_vis" type="mesh" mesh="agilus_turret" rgba="0.95 0.42 0.08 1.0" contype="0" conaffinity="0" />
+        <geom name="black_ag_l1_col" type="capsule" fromto="0 0 0.01 0.025 0 0.11" size="0.044" mass="2.1" group="3" />
+        <body name="black_ag_link2" pos="0.025 0 0.115" gravcomp="1">
+          <joint name="black_ag_j2" type="hinge" axis="0 1 0" range="-1.85 2.45" damping="1.4" armature="0.015" />
+          <geom name="black_ag_l2_vis" type="mesh" mesh="agilus_lower_arm" rgba="0.95 0.42 0.08 1.0" contype="0" conaffinity="0" />
+          <geom name="black_ag_l2_stripe" type="box" pos="0 0.039 0.147" size="0.012 0.002 0.075" rgba="0.25 0.52 0.88 1.0" contype="0" conaffinity="0" />
+          <geom name="black_ag_l2_col" type="capsule" fromto="0 0 0 0 0 0.310" size="0.035" mass="1.45" group="3" />
+          <body name="black_ag_link3" pos="0 0 0.310" gravcomp="1">
+            <joint name="black_ag_j3" type="hinge" axis="0 1 0" range="-1.60 3.10" damping="1.0" armature="0.011" />
+            <geom name="black_ag_l3_vis" type="mesh" mesh="agilus_forearm" rgba="0.91 0.92 0.94 1.0" contype="0" conaffinity="0" />
+            <geom name="black_ag_l3_col" type="capsule" fromto="0 0 0 0 0 0.305" size="0.028" mass="0.95" group="3" />
+            <body name="black_ag_wrist1" pos="0 0 0.305" gravcomp="1">
+              <joint name="black_ag_j4" type="hinge" axis="0 1 0" range="-3.14 3.14" damping="1.5" armature="0.020" />
+              <geom name="black_ag_w1_joint_vis" type="sphere" pos="0 0 0" size="0.029" rgba="0.17 0.19 0.22 1.0" contype="0" conaffinity="0" />
+              <geom name="black_ag_w1_housing_vis" type="capsule" fromto="0 0 0 0 0 0.038" size="0.024" rgba="0.17 0.19 0.22 1.0" contype="0" conaffinity="0" />
+              <geom name="black_ag_w1_geom" type="cylinder" pos="0 0 0.018" size="0.025 0.022" mass="0.45" rgba="0.17 0.19 0.22 1.0" group="3" />
+              <body name="black_ag_wrist2" pos="0 0 0.038" gravcomp="1">
+                <joint name="black_ag_j5" type="hinge" axis="1 0 0" range="-2.60 2.60" damping="1.2" armature="0.016" />
+                <geom name="black_ag_w2_knuckle_vis" type="sphere" pos="0 0 0" size="0.0255" rgba="0.95 0.42 0.08 1.0" contype="0" conaffinity="0" />
+                <geom name="black_ag_w2_neck_vis" type="cylinder" pos="0 0 0.014" size="0.0225 0.014" rgba="0.95 0.42 0.08 1.0" contype="0" conaffinity="0" />
+                <geom name="black_ag_w2_geom" type="cylinder" pos="0 0 0.014" size="0.023 0.016" mass="0.35" rgba="0.95 0.42 0.08 1.0" group="3" />
+                <body name="black_ag_wrist3" pos="0 0 0.028" gravcomp="1">
+                  <joint name="black_ag_j6" type="hinge" axis="0 0 1" range="-6.283 6.283" damping="0.8" armature="0.012" />
+                  <geom name="black_ag_w3_flange" type="cylinder" pos="0 0 0.005" size="0.022 0.005" mass="0.18" rgba="0.76 0.78 0.80 1.0" />
+                  <body name="black_flange" pos="0 0 0.010" gravcomp="1">
+                    <body name="black_gripper_base" pos="0 0 0" gravcomp="1">
+                      <geom name="black_finray_collar" type="cylinder" pos="0 0 0.006" size="0.022 0.006" mass="0.05" rgba="0.22 0.24 0.27 1.0" contype="0" conaffinity="0" />
+                      <geom name="black_gripper_palm" type="box" pos="0 0 0.025" size="0.0165 0.030 0.0135" mass="0.20" rgba="0.72 0.75 0.79 1.0" />
+                      <geom name="black_finray_accent_f" type="box" pos="0.0168 0 0.025" size="0.0012 0.022 0.0040" rgba="0.06 0.74 0.78 1.0" contype="0" conaffinity="0" />
+                      <geom name="black_finray_accent_b" type="box" pos="-0.0168 0 0.025" size="0.0012 0.022 0.0040" rgba="0.06 0.74 0.78 1.0" contype="0" conaffinity="0" />
+                      <camera name="black_wrist" pos="0.032 0 0.018" quat="0 1 0 0" fovy="62" />
+                      <site name="black_ee_site" pos="0 0 0.0950" size="0.004" rgba="0.1 0.9 0.3 0.0" />
+                      <body name="black_left_finger" pos="0 0 0.042" gravcomp="1">
+                        <joint name="black_finger_left_joint" type="slide" axis="0 1 0" range="0.000 0.0230" damping="4.0" armature="0.01" />
+                        <geom name="black_left_finger_shank" type="box" pos="0 0.0032 0.012" size="0.0082 0.0016 0.012" mass="0.018" rgba="0.18 0.22 0.25 1.0" />
+                        <geom name="black_left_finray_outer_prox" type="box" pos="0 0.0112 0.012" euler="9.5 0 0" size="0.0084 0.0013 0.011" rgba="0.06 0.74 0.78 1.0" contype="0" conaffinity="0" />
+                        <geom name="black_left_finray_rib0" type="box" pos="0 0.0076 0.008" size="0.0080 0.0036 0.0011" rgba="0.06 0.74 0.78 1.0" contype="0" conaffinity="0" />
+                        <body name="black_left_finray_tip" pos="0 0 0.022" gravcomp="1">
+                          <joint name="black_finray_left_flex" type="hinge" axis="1 0 0" range="-0.36 0.36" stiffness="2.4" damping="0.45" armature="0.012" />
+                          <geom name="black_left_finray_spine" type="box" pos="0 0.0030 0.020" size="0.0082 0.0014 0.020" mass="0.012" rgba="0.10 0.62 0.66 1.0" />
+                          <geom name="black_left_finger_pad" type="box" pos="0 0.0012 0.028" size="0.0086 0.0012 0.014" mass="0.010" rgba="0.10 0.14 0.16 1.0" condim="4" friction="2.10 0.05 0.025" solref="0.005 1.1" solimp="0.95 0.99 0.001" />
+                          <geom name="black_left_finray_outer_dist" type="box" pos="0 0.0064 0.020" euler="9.5 0 0" size="0.0084 0.0013 0.0205" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                          <geom name="black_left_finray_rib1" type="box" pos="0 0.0060 0.0070" size="0.0080 0.0028 0.0011" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                          <geom name="black_left_finray_rib2" type="box" pos="0 0.0051 0.0180" size="0.0080 0.0021 0.0011" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                          <geom name="black_left_finray_rib3" type="box" pos="0 0.0042 0.0290" size="0.0080 0.0014 0.0011" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                        </body>
+                      </body>
+                      <body name="black_right_finger" pos="0 0 0.042" gravcomp="1">
+                        <joint name="black_finger_right_joint" type="slide" axis="0 -1 0" range="0.000 0.0230" damping="4.0" armature="0.01" />
+                        <geom name="black_right_finger_shank" type="box" pos="0 -0.0032 0.012" size="0.0082 0.0016 0.012" mass="0.018" rgba="0.18 0.22 0.25 1.0" />
+                        <geom name="black_right_finray_outer_prox" type="box" pos="0 -0.0112 0.012" euler="-9.5 0 0" size="0.0084 0.0013 0.011" rgba="0.06 0.74 0.78 1.0" contype="0" conaffinity="0" />
+                        <geom name="black_right_finray_rib0" type="box" pos="0 -0.0076 0.008" size="0.0080 0.0036 0.0011" rgba="0.06 0.74 0.78 1.0" contype="0" conaffinity="0" />
+                        <body name="black_right_finray_tip" pos="0 0 0.022" gravcomp="1">
+                          <joint name="black_finray_right_flex" type="hinge" axis="1 0 0" range="-0.36 0.36" stiffness="2.4" damping="0.45" armature="0.012" />
+                          <geom name="black_right_finray_spine" type="box" pos="0 -0.0030 0.020" size="0.0082 0.0014 0.020" mass="0.012" rgba="0.10 0.62 0.66 1.0" />
+                          <geom name="black_right_finger_pad" type="box" pos="0 -0.0012 0.028" size="0.0086 0.0012 0.014" mass="0.010" rgba="0.10 0.14 0.16 1.0" condim="4" friction="2.10 0.05 0.025" solref="0.005 1.1" solimp="0.95 0.99 0.001" />
+                          <geom name="black_right_finray_outer_dist" type="box" pos="0 -0.0064 0.020" euler="-9.5 0 0" size="0.0084 0.0013 0.0205" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                          <geom name="black_right_finray_rib1" type="box" pos="0 -0.0060 0.0070" size="0.0080 0.0028 0.0011" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                          <geom name="black_right_finray_rib2" type="box" pos="0 -0.0051 0.0180" size="0.0080 0.0021 0.0011" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                          <geom name="black_right_finray_rib3" type="box" pos="0 -0.0042 0.0290" size="0.0080 0.0014 0.0011" rgba="0.06 0.78 0.82 1.0" contype="0" conaffinity="0" />
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <general name="white_act_ag1" joint="white_ag_j1" biastype="affine" gainprm="1050" biasprm="0 -1050 -56" ctrlrange="-3.1400 3.1400" forcerange="-110 110" />
+    <general name="white_act_ag2" joint="white_ag_j2" biastype="affine" gainprm="1150" biasprm="0 -1150 -62" ctrlrange="-1.8500 2.4500" forcerange="-120 120" />
+    <general name="white_act_ag3" joint="white_ag_j3" biastype="affine" gainprm="920" biasprm="0 -920 -48" ctrlrange="-1.6000 3.1000" forcerange="-90 90" />
+    <general name="white_act_ag4" joint="white_ag_j4" biastype="affine" gainprm="500" biasprm="0 -500 -34" ctrlrange="-3.1400 3.1400" forcerange="-48 48" />
+    <general name="white_act_ag5" joint="white_ag_j5" biastype="affine" gainprm="420" biasprm="0 -420 -28" ctrlrange="-2.6000 2.6000" forcerange="-40 40" />
+    <general name="white_act_ag6" joint="white_ag_j6" biastype="affine" gainprm="300" biasprm="0 -300 -20" ctrlrange="-6.2800 6.2800" forcerange="-28 28" />
+    <general name="white_gripper_act" tendon="white_gripper_tendon" biastype="affine" gainprm="420" biasprm="0 -420 -20" ctrlrange="-0.0085 0.0230" forcerange="-52 52" />
+    <general name="black_act_ag1" joint="black_ag_j1" biastype="affine" gainprm="1050" biasprm="0 -1050 -56" ctrlrange="-3.1400 3.1400" forcerange="-110 110" />
+    <general name="black_act_ag2" joint="black_ag_j2" biastype="affine" gainprm="1150" biasprm="0 -1150 -62" ctrlrange="-1.8500 2.4500" forcerange="-120 120" />
+    <general name="black_act_ag3" joint="black_ag_j3" biastype="affine" gainprm="920" biasprm="0 -920 -48" ctrlrange="-1.6000 3.1000" forcerange="-90 90" />
+    <general name="black_act_ag4" joint="black_ag_j4" biastype="affine" gainprm="500" biasprm="0 -500 -34" ctrlrange="-3.1400 3.1400" forcerange="-48 48" />
+    <general name="black_act_ag5" joint="black_ag_j5" biastype="affine" gainprm="420" biasprm="0 -420 -28" ctrlrange="-2.6000 2.6000" forcerange="-40 40" />
+    <general name="black_act_ag6" joint="black_ag_j6" biastype="affine" gainprm="300" biasprm="0 -300 -20" ctrlrange="-6.2800 6.2800" forcerange="-28 28" />
+    <general name="black_gripper_act" tendon="black_gripper_tendon" biastype="affine" gainprm="420" biasprm="0 -420 -20" ctrlrange="-0.0085 0.0230" forcerange="-52 52" />
+  </actuator>
+  <tendon>
+    <fixed name="white_gripper_tendon">
+      <joint joint="white_finger_left_joint" coef="0.5" />
+      <joint joint="white_finger_right_joint" coef="0.5" />
+    </fixed>
+    <fixed name="white_gripper_sync_tendon" stiffness="2600" damping="24" springlength="0">
+      <joint joint="white_finger_left_joint" coef="1.0" />
+      <joint joint="white_finger_right_joint" coef="-1.0" />
+    </fixed>
+    <fixed name="black_gripper_tendon">
+      <joint joint="black_finger_left_joint" coef="0.5" />
+      <joint joint="black_finger_right_joint" coef="0.5" />
+    </fixed>
+    <fixed name="black_gripper_sync_tendon" stiffness="2600" damping="24" springlength="0">
+      <joint joint="black_finger_left_joint" coef="1.0" />
+      <joint joint="black_finger_right_joint" coef="-1.0" />
+    </fixed>
+  </tendon>
+  <contact>
+    <exclude body1="chess_clock" body2="white_clock_btn_body" />
+    <exclude body1="chess_clock" body2="black_clock_btn_body" />
+    <exclude body1="white_base" body2="white_ag_link1" />
+    <exclude body1="white_ag_link1" body2="white_ag_link2" />
+    <exclude body1="white_ag_link2" body2="white_ag_link3" />
+    <exclude body1="white_ag_link3" body2="white_ag_wrist1" />
+    <exclude body1="white_ag_link3" body2="white_ag_wrist2" />
+    <exclude body1="white_ag_link3" body2="white_ag_wrist3" />
+    <exclude body1="white_ag_wrist1" body2="white_ag_wrist2" />
+    <exclude body1="white_ag_wrist1" body2="white_ag_wrist3" />
+    <exclude body1="white_ag_wrist2" body2="white_ag_wrist3" />
+    <exclude body1="white_left_finger" body2="white_right_finger" />
+    <exclude body1="white_left_finray_tip" body2="white_right_finray_tip" />
+    <exclude body1="white_left_finger" body2="white_left_finray_tip" />
+    <exclude body1="white_right_finger" body2="white_right_finray_tip" />
+    <exclude body1="white_left_finger" body2="white_right_finray_tip" />
+    <exclude body1="white_right_finger" body2="white_left_finray_tip" />
+    <exclude body1="black_base" body2="black_ag_link1" />
+    <exclude body1="black_ag_link1" body2="black_ag_link2" />
+    <exclude body1="black_ag_link2" body2="black_ag_link3" />
+    <exclude body1="black_ag_link3" body2="black_ag_wrist1" />
+    <exclude body1="black_ag_link3" body2="black_ag_wrist2" />
+    <exclude body1="black_ag_link3" body2="black_ag_wrist3" />
+    <exclude body1="black_ag_wrist1" body2="black_ag_wrist2" />
+    <exclude body1="black_ag_wrist1" body2="black_ag_wrist3" />
+    <exclude body1="black_ag_wrist2" body2="black_ag_wrist3" />
+    <exclude body1="black_left_finger" body2="black_right_finger" />
+    <exclude body1="black_left_finray_tip" body2="black_right_finray_tip" />
+    <exclude body1="black_left_finger" body2="black_left_finray_tip" />
+    <exclude body1="black_right_finger" body2="black_right_finray_tip" />
+    <exclude body1="black_left_finger" body2="black_right_finray_tip" />
+    <exclude body1="black_right_finger" body2="black_left_finray_tip" />
+  </contact>
+  <equality>
+    <joint name="white_finger_sync" joint1="white_finger_left_joint" joint2="white_finger_right_joint" polycoef="0 1 0 0 0" />
+    <joint name="black_finger_sync" joint1="black_finger_left_joint" joint2="black_finger_right_joint" polycoef="0 1 0 0 0" />
+  </equality>
+</mujoco>

@@ -1,0 +1,770 @@
+{
+  "square_size": 0.05,
+  "board_top_z": 0.02,
+  "border_width": 0.025,
+  "timestep": 0.002,
+  "clock_buttons": {
+    "white": [
+      0.335,
+      -0.075,
+      0.056
+    ],
+    "black": [
+      0.335,
+      0.075,
+      0.056
+    ]
+  },
+  "clock_joints": {
+    "white": "white_clock_btn_joint",
+    "black": "black_clock_btn_joint"
+  },
+  "clock_leds": {
+    "white": "white_clock_led",
+    "black": "black_clock_led"
+  },
+  "capture_slots": {
+    "white": [
+      [
+        -0.428,
+        -0.062,
+        0.006
+      ],
+      [
+        -0.386,
+        -0.062,
+        0.006
+      ],
+      [
+        -0.344,
+        -0.062,
+        0.006
+      ],
+      [
+        -0.302,
+        -0.062,
+        0.006
+      ],
+      [
+        -0.428,
+        -0.104,
+        0.006
+      ],
+      [
+        -0.386,
+        -0.104,
+        0.006
+      ],
+      [
+        -0.344,
+        -0.104,
+        0.006
+      ],
+      [
+        -0.302,
+        -0.104,
+        0.006
+      ],
+      [
+        -0.428,
+        -0.146,
+        0.006
+      ],
+      [
+        -0.386,
+        -0.146,
+        0.006
+      ],
+      [
+        -0.344,
+        -0.146,
+        0.006
+      ],
+      [
+        -0.302,
+        -0.146,
+        0.006
+      ],
+      [
+        -0.428,
+        -0.188,
+        0.006
+      ],
+      [
+        -0.386,
+        -0.188,
+        0.006
+      ],
+      [
+        -0.344,
+        -0.188,
+        0.006
+      ],
+      [
+        -0.302,
+        -0.188,
+        0.006
+      ]
+    ],
+    "black": [
+      [
+        -0.428,
+        0.062,
+        0.006
+      ],
+      [
+        -0.386,
+        0.062,
+        0.006
+      ],
+      [
+        -0.344,
+        0.062,
+        0.006
+      ],
+      [
+        -0.302,
+        0.062,
+        0.006
+      ],
+      [
+        -0.428,
+        0.104,
+        0.006
+      ],
+      [
+        -0.386,
+        0.104,
+        0.006
+      ],
+      [
+        -0.344,
+        0.104,
+        0.006
+      ],
+      [
+        -0.302,
+        0.104,
+        0.006
+      ],
+      [
+        -0.428,
+        0.146,
+        0.006
+      ],
+      [
+        -0.386,
+        0.146,
+        0.006
+      ],
+      [
+        -0.344,
+        0.146,
+        0.006
+      ],
+      [
+        -0.302,
+        0.146,
+        0.006
+      ],
+      [
+        -0.428,
+        0.188,
+        0.006
+      ],
+      [
+        -0.386,
+        0.188,
+        0.006
+      ],
+      [
+        -0.344,
+        0.188,
+        0.006
+      ],
+      [
+        -0.302,
+        0.188,
+        0.006
+      ]
+    ]
+  },
+  "robots": {
+    "white": {
+      "prefix": "white_",
+      "joint_names": [
+        "white_ag_j1",
+        "white_ag_j2",
+        "white_ag_j3",
+        "white_ag_j4",
+        "white_ag_j5",
+        "white_ag_j6"
+      ],
+      "arm_actuator_names": [
+        "white_act_ag1",
+        "white_act_ag2",
+        "white_act_ag3",
+        "white_act_ag4",
+        "white_act_ag5",
+        "white_act_ag6"
+      ],
+      "gripper_actuator_names": [
+        "white_gripper_act"
+      ],
+      "ee_site_name": "white_ee_site",
+      "gripper_body_name": "white_gripper_base",
+      "home_qpos": [
+        0.0,
+        -0.88,
+        2.3,
+        1.7216,
+        0.0,
+        0.0
+      ],
+      "max_joint_velocities": [
+        9.25,
+        9.23,
+        9.39,
+        10.47,
+        10.47,
+        13.96
+      ],
+      "max_joint_accelerations": [
+        65.0,
+        58.0,
+        68.0,
+        95.0,
+        95.0,
+        130.0
+      ],
+      "gripper_open_ctrl": 0.023,
+      "gripper_closed_ctrl": -0.008000000000000002,
+      "base_pos": [
+        0.0,
+        -0.345,
+        0.0
+      ],
+      "base_yaw": 1.5708
+    },
+    "black": {
+      "prefix": "black_",
+      "joint_names": [
+        "black_ag_j1",
+        "black_ag_j2",
+        "black_ag_j3",
+        "black_ag_j4",
+        "black_ag_j5",
+        "black_ag_j6"
+      ],
+      "arm_actuator_names": [
+        "black_act_ag1",
+        "black_act_ag2",
+        "black_act_ag3",
+        "black_act_ag4",
+        "black_act_ag5",
+        "black_act_ag6"
+      ],
+      "gripper_actuator_names": [
+        "black_gripper_act"
+      ],
+      "ee_site_name": "black_ee_site",
+      "gripper_body_name": "black_gripper_base",
+      "home_qpos": [
+        0.0,
+        -0.88,
+        2.3,
+        1.7216,
+        0.0,
+        0.0
+      ],
+      "max_joint_velocities": [
+        9.25,
+        9.23,
+        9.39,
+        10.47,
+        10.47,
+        13.96
+      ],
+      "max_joint_accelerations": [
+        65.0,
+        58.0,
+        68.0,
+        95.0,
+        95.0,
+        130.0
+      ],
+      "gripper_open_ctrl": 0.023,
+      "gripper_closed_ctrl": -0.008000000000000002,
+      "base_pos": [
+        0.0,
+        0.345,
+        0.0
+      ],
+      "base_yaw": -1.5708
+    }
+  },
+  "pieces": [
+    {
+      "body_name": "piece_w_R_a1_0",
+      "joint_name": "piece_w_R_a1_0_joint",
+      "color": "white",
+      "initial_type": "R",
+      "initial_square": 0,
+      "grasp_height_offset": 0.023,
+      "height": 0.046,
+      "radius": 0.013,
+      "waist_radius": 0.0085,
+      "crown_radius": 0.0128,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_w_N_b1_0",
+      "joint_name": "piece_w_N_b1_0_joint",
+      "color": "white",
+      "initial_type": "N",
+      "initial_square": 1,
+      "grasp_height_offset": 0.027,
+      "height": 0.051,
+      "radius": 0.0128,
+      "waist_radius": 0.0066,
+      "crown_radius": 0.0154,
+      "asymmetric_snout": true
+    },
+    {
+      "body_name": "piece_w_B_c1_0",
+      "joint_name": "piece_w_B_c1_0_joint",
+      "color": "white",
+      "initial_type": "B",
+      "initial_square": 2,
+      "grasp_height_offset": 0.022,
+      "height": 0.054,
+      "radius": 0.0128,
+      "waist_radius": 0.0066,
+      "crown_radius": 0.0114,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_w_Q_d1_0",
+      "joint_name": "piece_w_Q_d1_0_joint",
+      "color": "white",
+      "initial_type": "Q",
+      "initial_square": 3,
+      "grasp_height_offset": 0.03,
+      "height": 0.062,
+      "radius": 0.0138,
+      "waist_radius": 0.0069,
+      "crown_radius": 0.0138,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_w_K_e1_0",
+      "joint_name": "piece_w_K_e1_0_joint",
+      "color": "white",
+      "initial_type": "K",
+      "initial_square": 4,
+      "grasp_height_offset": 0.032,
+      "height": 0.068,
+      "radius": 0.0142,
+      "waist_radius": 0.0074,
+      "crown_radius": 0.0139,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_w_B_f1_1",
+      "joint_name": "piece_w_B_f1_1_joint",
+      "color": "white",
+      "initial_type": "B",
+      "initial_square": 5,
+      "grasp_height_offset": 0.022,
+      "height": 0.054,
+      "radius": 0.0128,
+      "waist_radius": 0.0066,
+      "crown_radius": 0.0114,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_w_N_g1_1",
+      "joint_name": "piece_w_N_g1_1_joint",
+      "color": "white",
+      "initial_type": "N",
+      "initial_square": 6,
+      "grasp_height_offset": 0.027,
+      "height": 0.051,
+      "radius": 0.0128,
+      "waist_radius": 0.0066,
+      "crown_radius": 0.0154,
+      "asymmetric_snout": true
+    },
+    {
+      "body_name": "piece_w_R_h1_1",
+      "joint_name": "piece_w_R_h1_1_joint",
+      "color": "white",
+      "initial_type": "R",
+      "initial_square": 7,
+      "grasp_height_offset": 0.023,
+      "height": 0.046,
+      "radius": 0.013,
+      "waist_radius": 0.0085,
+      "crown_radius": 0.0128,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_w_P_a2_0",
+      "joint_name": "piece_w_P_a2_0_joint",
+      "color": "white",
+      "initial_type": "P",
+      "initial_square": 8,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_w_P_b2_1",
+      "joint_name": "piece_w_P_b2_1_joint",
+      "color": "white",
+      "initial_type": "P",
+      "initial_square": 9,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_w_P_c2_2",
+      "joint_name": "piece_w_P_c2_2_joint",
+      "color": "white",
+      "initial_type": "P",
+      "initial_square": 10,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_w_P_d2_3",
+      "joint_name": "piece_w_P_d2_3_joint",
+      "color": "white",
+      "initial_type": "P",
+      "initial_square": 11,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_w_P_e2_4",
+      "joint_name": "piece_w_P_e2_4_joint",
+      "color": "white",
+      "initial_type": "P",
+      "initial_square": 12,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_w_P_f2_5",
+      "joint_name": "piece_w_P_f2_5_joint",
+      "color": "white",
+      "initial_type": "P",
+      "initial_square": 13,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_w_P_g2_6",
+      "joint_name": "piece_w_P_g2_6_joint",
+      "color": "white",
+      "initial_type": "P",
+      "initial_square": 14,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_w_P_h2_7",
+      "joint_name": "piece_w_P_h2_7_joint",
+      "color": "white",
+      "initial_type": "P",
+      "initial_square": 15,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_b_P_a7_0",
+      "joint_name": "piece_b_P_a7_0_joint",
+      "color": "black",
+      "initial_type": "P",
+      "initial_square": 48,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_b_P_b7_1",
+      "joint_name": "piece_b_P_b7_1_joint",
+      "color": "black",
+      "initial_type": "P",
+      "initial_square": 49,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_b_P_c7_2",
+      "joint_name": "piece_b_P_c7_2_joint",
+      "color": "black",
+      "initial_type": "P",
+      "initial_square": 50,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_b_P_d7_3",
+      "joint_name": "piece_b_P_d7_3_joint",
+      "color": "black",
+      "initial_type": "P",
+      "initial_square": 51,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_b_P_e7_4",
+      "joint_name": "piece_b_P_e7_4_joint",
+      "color": "black",
+      "initial_type": "P",
+      "initial_square": 52,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_b_P_f7_5",
+      "joint_name": "piece_b_P_f7_5_joint",
+      "color": "black",
+      "initial_type": "P",
+      "initial_square": 53,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_b_P_g7_6",
+      "joint_name": "piece_b_P_g7_6_joint",
+      "color": "black",
+      "initial_type": "P",
+      "initial_square": 54,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_b_P_h7_7",
+      "joint_name": "piece_b_P_h7_7_joint",
+      "color": "black",
+      "initial_type": "P",
+      "initial_square": 55,
+      "grasp_height_offset": 0.0225,
+      "height": 0.038,
+      "radius": 0.0118,
+      "waist_radius": 0.0076,
+      "crown_radius": 0.0092,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_b_R_a8_0",
+      "joint_name": "piece_b_R_a8_0_joint",
+      "color": "black",
+      "initial_type": "R",
+      "initial_square": 56,
+      "grasp_height_offset": 0.023,
+      "height": 0.046,
+      "radius": 0.013,
+      "waist_radius": 0.0085,
+      "crown_radius": 0.0128,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_b_N_b8_0",
+      "joint_name": "piece_b_N_b8_0_joint",
+      "color": "black",
+      "initial_type": "N",
+      "initial_square": 57,
+      "grasp_height_offset": 0.027,
+      "height": 0.051,
+      "radius": 0.0128,
+      "waist_radius": 0.0066,
+      "crown_radius": 0.0154,
+      "asymmetric_snout": true
+    },
+    {
+      "body_name": "piece_b_B_c8_0",
+      "joint_name": "piece_b_B_c8_0_joint",
+      "color": "black",
+      "initial_type": "B",
+      "initial_square": 58,
+      "grasp_height_offset": 0.022,
+      "height": 0.054,
+      "radius": 0.0128,
+      "waist_radius": 0.0066,
+      "crown_radius": 0.0114,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_b_Q_d8_0",
+      "joint_name": "piece_b_Q_d8_0_joint",
+      "color": "black",
+      "initial_type": "Q",
+      "initial_square": 59,
+      "grasp_height_offset": 0.03,
+      "height": 0.062,
+      "radius": 0.0138,
+      "waist_radius": 0.0069,
+      "crown_radius": 0.0138,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_b_K_e8_0",
+      "joint_name": "piece_b_K_e8_0_joint",
+      "color": "black",
+      "initial_type": "K",
+      "initial_square": 60,
+      "grasp_height_offset": 0.032,
+      "height": 0.068,
+      "radius": 0.0142,
+      "waist_radius": 0.0074,
+      "crown_radius": 0.0139,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_b_B_f8_1",
+      "joint_name": "piece_b_B_f8_1_joint",
+      "color": "black",
+      "initial_type": "B",
+      "initial_square": 61,
+      "grasp_height_offset": 0.022,
+      "height": 0.054,
+      "radius": 0.0128,
+      "waist_radius": 0.0066,
+      "crown_radius": 0.0114,
+      "asymmetric_snout": false
+    },
+    {
+      "body_name": "piece_b_N_g8_1",
+      "joint_name": "piece_b_N_g8_1_joint",
+      "color": "black",
+      "initial_type": "N",
+      "initial_square": 62,
+      "grasp_height_offset": 0.027,
+      "height": 0.051,
+      "radius": 0.0128,
+      "waist_radius": 0.0066,
+      "crown_radius": 0.0154,
+      "asymmetric_snout": true
+    },
+    {
+      "body_name": "piece_b_R_h8_1",
+      "joint_name": "piece_b_R_h8_1_joint",
+      "color": "black",
+      "initial_type": "R",
+      "initial_square": 63,
+      "grasp_height_offset": 0.023,
+      "height": 0.046,
+      "radius": 0.013,
+      "waist_radius": 0.0085,
+      "crown_radius": 0.0128,
+      "asymmetric_snout": false
+    }
+  ],
+  "mesh_files": [
+    "agilus_base.stl",
+    "agilus_forearm.stl",
+    "agilus_lower_arm.stl",
+    "agilus_turret.stl",
+    "staunton_col_bishop_0.stl",
+    "staunton_col_bishop_1.stl",
+    "staunton_col_bishop_2.stl",
+    "staunton_col_bishop_3.stl",
+    "staunton_col_bishop_4.stl",
+    "staunton_col_king_0.stl",
+    "staunton_col_king_1.stl",
+    "staunton_col_king_2.stl",
+    "staunton_col_king_3.stl",
+    "staunton_col_king_4.stl",
+    "staunton_col_knight_0.stl",
+    "staunton_col_knight_1.stl",
+    "staunton_col_knight_2.stl",
+    "staunton_col_pawn_0.stl",
+    "staunton_col_pawn_1.stl",
+    "staunton_col_pawn_2.stl",
+    "staunton_col_pawn_3.stl",
+    "staunton_col_queen_0.stl",
+    "staunton_col_queen_1.stl",
+    "staunton_col_queen_2.stl",
+    "staunton_col_queen_3.stl",
+    "staunton_col_queen_4.stl",
+    "staunton_col_queen_5.stl",
+    "staunton_col_queen_6.stl",
+    "staunton_col_rook_0.stl",
+    "staunton_col_rook_1.stl",
+    "staunton_col_rook_2.stl",
+    "staunton_col_rook_3.stl",
+    "staunton_col_rook_4.stl",
+    "staunton_col_rook_5.stl",
+    "staunton_col_rook_6.stl",
+    "staunton_col_rook_7.stl",
+    "staunton_col_rook_8.stl",
+    "staunton_col_rook_9.stl",
+    "staunton_mesh_bishop.stl",
+    "staunton_mesh_king.stl",
+    "staunton_mesh_knight.stl",
+    "staunton_mesh_pawn.stl",
+    "staunton_mesh_queen.stl",
+    "staunton_mesh_rook.stl"
+  ]
+}
