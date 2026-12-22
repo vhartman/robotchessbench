@@ -779,7 +779,7 @@ class MinkRobotIK:
         L2 = 0.2160
         l_tool = 0.045 + self._tcp_offset_z
 
-        auto_tilt, ray_az = self.openarm_ergonomic_signed_tilt(p_w)
+        auto_tilt, ray_az = (0.0, 0.0) if self.ee_type == "dual_grip" else self.openarm_ergonomic_signed_tilt(p_w)
         if tilt_azimuth_world is not None and abs(float(tilt_rad)) > 1e-5:
             eff_tilt = float(tilt_rad)
             eff_az = float(tilt_azimuth_world)

@@ -664,7 +664,7 @@ class DualGripHumanEE(EndEffectorSpec):
 
     MAX_OPEN_HALF = 0.023
     POCKET_OFFSET_X = -0.042
-    POCKET_OFFSET_Z = -0.022  # Recessed 22 mm higher into palm so tucked pocket clears adjacent starting pawns!
+    POCKET_OFFSET_Z = -0.028  # Aligned with rear pocket pad center (z_hand=0.067 vs tcp=0.095; 28 mm higher than front TCP)
 
     @property
     def tcp_offset_z(self) -> float:
@@ -689,15 +689,15 @@ class DualGripHumanEE(EndEffectorSpec):
             pos="0 0 0",
             gravcomp="1",
         )
-        # Extended human-palm housing covering front pinch (x=0) and rear palm pocket (x=-0.042)
+        # Sleek compact palm housing covering front pinch (x=0) and rear palm pocket (x=-0.042)
         ET.SubElement(
             hand,
             "geom",
             name=f"{prefix}gripper_palm",
             type="box",
-            pos="-0.020 0 0.022",
-            size="0.036 0.030 0.016",
-            mass="0.28",
+            pos="-0.021 0 0.015",
+            size="0.028 0.017 0.011",
+            mass="0.24",
             rgba="0.22 0.24 0.27 1.0",
         )
         ET.SubElement(
@@ -728,7 +728,7 @@ class DualGripHumanEE(EndEffectorSpec):
         act_names: List[str] = []
         for zone_tag, x_off, z_base, pad_z, pad_hz, shank_hz, act_key in (
             ("finger", 0.000, 0.042, 0.050, 0.014, 0.028, "gripper_act"),
-            ("pocket", self.POCKET_OFFSET_X, 0.024, 0.043, 0.010, 0.021, "aux_gripper_act"),
+            ("pocket", self.POCKET_OFFSET_X, 0.024, 0.043, 0.012, 0.021, "aux_gripper_act"),
         ):
             for side, sgn, axis_str in (("left", 1.0, "0 1 0"), ("right", -1.0, "0 -1 0")):
                 fb = ET.SubElement(
@@ -754,7 +754,7 @@ class DualGripHumanEE(EndEffectorSpec):
                     name=f"{prefix}{side}_{zone_tag}_shank",
                     type="box",
                     pos=f"0 {sgn * 0.0038:.4f} {shank_hz:.4f}",
-                    size=f"0.0090 0.0018 {shank_hz:.4f}",
+                    size=f"0.0082 0.0016 {shank_hz:.4f}",
                     mass="0.022",
                     rgba="0.35 0.37 0.40 1.0" if zone_tag == "finger" else "0.42 0.34 0.24 1.0",
                 )
@@ -764,12 +764,12 @@ class DualGripHumanEE(EndEffectorSpec):
                     name=f"{prefix}{side}_{zone_tag}_pad",
                     type="box",
                     pos=f"0 {sgn * 0.0012:.4f} {pad_z:.4f}",
-                    size=f"0.0090 0.0012 {pad_hz:.4f}",
-                    mass="0.008",
+                    size=f"0.0086 0.0012 {pad_hz:.4f}",
+                    mass="0.010",
                     rgba="0.12 0.12 0.12 1.0",
                     condim="4",
-                    friction="1.9 0.04 0.02",
-                    solref="0.005 1.1",
+                    friction="2.2 0.08 0.025",
+                    solref="0.006 1.2",
                     solimp="0.95 0.99 0.001",
                 )
 
@@ -788,8 +788,8 @@ class DualGripHumanEE(EndEffectorSpec):
                 tendon_el,
                 "fixed",
                 name=f"{prefix}{zone_tag}_sync_tendon",
-                stiffness="2400",
-                damping="22",
+                stiffness="1500",
+                damping="20",
                 springlength="0",
             )
             ET.SubElement(st_sync, "joint", joint=f"{prefix}{zone_tag}_left_joint", coef="1.0")
@@ -808,6 +808,16 @@ class DualGripHumanEE(EndEffectorSpec):
                 forcerange="-48 48",
             )
             act_names.append(aname)
+
+        # Prevent sibling finger/pocket contact chatter inside the same hand
+        for fb_a in ("left_finger", "right_finger"):
+            for fb_b in ("left_pocket", "right_pocket"):
+                ET.SubElement(
+                    contact_el,
+                    "exclude",
+                    body1=f"{prefix}{fb_a}",
+                    body2=f"{prefix}{fb_b}",
+                )
 
         return act_names
 

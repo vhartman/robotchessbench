@@ -509,8 +509,31 @@ def decompose_mesh_to_convex_hulls(
         parts = []
 
     if not parts:
-        # Clean fallback if pybullet is unavailable: single convex hull of source mesh
-        parts = [loaded.convex_hull]
+        # Pure-trimesh Z-slab convex decomposition fallback (no pybullet required!):
+        # Slices the mesh along Z into horizontal slabs preserving concave waists, collars, and crowns.
+        verts_all = np.asarray(loaded.vertices, dtype=np.float64)
+        if len(verts_all) >= 8:
+            z0 = float(np.min(verts_all[:, 2]))
+            z1 = float(np.max(verts_all[:, 2]))
+            zh = max(1e-4, z1 - z0)
+            n_slabs = max(2, min(6, int(max_hulls)))
+            edges = np.linspace(z0, z1, n_slabs + 1)
+            slab_parts: List = []
+            for si in range(n_slabs):
+                lo_z = edges[si] - 0.015 * zh
+                hi_z = edges[si + 1] + 0.015 * zh
+                sel = (verts_all[:, 2] >= lo_z) & (verts_all[:, 2] <= hi_z)
+                pts = verts_all[sel]
+                if len(pts) >= 4:
+                    try:
+                        h_slab = trimesh.points.PointCloud(pts).convex_hull
+                        if float(h_slab.volume) > 1e-9:
+                            slab_parts.append(h_slab)
+                    except Exception:
+                        pass
+            parts = slab_parts or [loaded.convex_hull]
+        else:
+            parts = [loaded.convex_hull]
 
     # Sort hulls by volume descending and keep at most `max_hulls` non-degenerate hulls
     valid_parts = []

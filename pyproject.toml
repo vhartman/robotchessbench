@@ -7,23 +7,27 @@ name = "chessbench"
 version = "0.1.0"
 description = "RobotChessBench: Over-the-board robotic bullet chess benchmark in MuJoCo and PhysX 5"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.10,<3.13"
 dependencies = [
-    "mujoco>=3.1.0",
-    "mink>=0.0.10",
-    "numpy>=1.24.0",
-    "scipy>=1.10.0",
-    "qpsolvers>=4.0.0",
-    "trimesh>=4.0.0",
-    "imageio>=2.30.0",
-    "pillow>=10.0.0",
+    "mujoco>=3.3.0,<3.4",
+    "mink>=0.0.13,<0.1",
+    "numpy>=1.26.4,<2.0",
+    "scipy>=1.11.4,<1.15",
+    "qpsolvers>=4.4.0,<5.0",
+    "daqp>=0.7.0,<1.0",
+    "trimesh>=4.5.0,<5.0",
+    "opencv-python>=4.10.0,<4.12",
+    "pillow>=10.4.0,<12.0",
+    "imageio>=2.36.0,<3.0",
+    "flask>=3.0.0,<4.0",
 ]
 
 [project.optional-dependencies]
-chess = ["chess>=1.10.0"]
-physx = ["sapien>=3.0.0"]
-vhacd = ["pybullet>=3.2.0"]
-dev = ["pytest>=6.2.0"]
+physx = ["sapien>=3.0.1,<3.1"]
+vhacd = ["pybullet>=3.2.5,<3.3"]
+rl = ["jax>=0.4.25,<0.5"]
+video = ["imageio-ffmpeg>=0.5.1,<1.0"]
+dev = ["pytest>=6.2.5,<9.0"]
 
 [project.scripts]
 chessbench = "chessbench.cli:main"

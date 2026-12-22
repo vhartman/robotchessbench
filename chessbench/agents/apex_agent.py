@@ -1042,12 +1042,13 @@ class ApexBulletAgent(TimeOptimalPickPlaceAgent):
             poff, f_dir, _ = self._pocket_axes_at_yaw(xy, cand_y)
             px_p = xy[0] + float(poff[0])
             py_p = xy[1] + float(poff[1])
-            pz_bot = z_ee - float(poff[2]) - 0.015
+            # `poff[2]` is POSITIVE (+28 mm in world +Z above TCP); pocket pad extends 12 mm below pocket_site.
+            pz_bot = z_ee + float(poff[2]) - 0.014
             pen = ortho_bias + 0.05 * abs(float(np.arctan2(np.sin(cand_y - base_yaw), np.cos(cand_y - base_yaw))))
             for o in obstacles:
                 d = float(np.hypot(o.x - px_p, o.y - py_p))
-                if d < (0.024 + o.radius) and o.z_top > pz_bot:
-                    pen += 10.0 + (0.032 + o.radius - d) * 100.0
+                if d < (0.026 + o.radius) and o.z_top > pz_bot:
+                    pen += 12.0 + (0.034 + o.radius - d) * 100.0
                 # Also penalize front fingers if rotating ±pi/2 would press a jaw into a neighbor along f_dir
                 if ortho_bias > 0.0:
                     rel = np.array([o.x - xy[0], o.y - xy[1]], dtype=np.float64)
@@ -1101,6 +1102,12 @@ class ApexBulletAgent(TimeOptimalPickPlaceAgent):
         assert self._ik is not None and self.env_info is not None
         if not victim.is_upright or not attacker.is_upright:
             return None
+        # Rear pocket uses cardinal pinch jaws without snout-cheek rotation; reserve single-hand
+        # 2-piece capture for compact symmetric victims (pawns/rooks/bishops) and non-tilted wrists.
+        if self.env_info.robot_type == "openarm":
+            return None
+        if getattr(victim, "asymmetric_snout", False) or victim.piece_type in (PieceType.KNIGHT, PieceType.QUEEN, PieceType.KING):
+            return None
 
         vx, vy = float(victim.pos[0]), float(victim.pos[1])
         ax, ay = float(attacker.pos[0]), float(attacker.pos[1])
@@ -1113,9 +1120,9 @@ class ApexBulletAgent(TimeOptimalPickPlaceAgent):
             ObstacleCylinder(x=ax, y=ay, radius=float(attacker.radius), z_top=float(attacker.pos[2] + attacker.height))
         ]
 
-        # Grasp victim high near its upper neck so its hanging bottom clears adjacent squares while pinching attacker!
+        # Grasp victim securely near its upper waist (never too high on narrow Staunton finials)
         v_default_off = float(victim.grasp_pos[2] - victim.pos[2])
-        v_grasp_off = min(float(victim.height) - 0.008, v_default_off + 0.008)
+        v_grasp_off = min(float(victim.height) - 0.012, v_default_off + 0.002)
         p_vic_pocket = np.array([vx, vy, float(victim.pos[2]) + v_grasp_off], dtype=np.float64)
 
         a_grasp_off = float(attacker.grasp_pos[2] - attacker.pos[2])
@@ -1168,10 +1175,10 @@ class ApexBulletAgent(TimeOptimalPickPlaceAgent):
                 rel_a = np.array([o.x - ax, o.y - ay], dtype=np.float64)
                 if abs(float(np.dot(rel_a, f_dir))) < 0.058 and abs(float(np.dot(rel_a, p_dir))) < 0.022:
                     pen += 0.060 - abs(float(np.dot(rel_a, f_dir)))
-                # Held victim cylinder (`radius = victim.radius + 8mm` pocket) hangs down to `vic_bottom_at_att`!
+                # Held victim cylinder (`radius = victim.radius + 10mm` pocket) hangs down to `vic_bottom_at_att`!
                 vic_max_r = max(float(victim.radius), float(victim.crown_radius))
                 d_held = float(np.hypot(o.x - v_held_xy[0], o.y - v_held_xy[1]))
-                if d_held < (vic_max_r + o.radius + 0.016) and o.z_top > (vic_bottom_at_att - 0.006):
+                if d_held < (vic_max_r + o.radius + 0.020) and o.z_top > (vic_bottom_at_att - 0.010):
                     blocked = True
                     break
             if not blocked and pen < best_att_pen:
@@ -1198,7 +1205,7 @@ class ApexBulletAgent(TimeOptimalPickPlaceAgent):
                     pen += 0.060 - abs(float(np.dot(rel_t, f_dir)))
                 vic_max_r = max(float(victim.radius), float(victim.crown_radius))
                 d_held = float(np.hypot(o.x - v_held_xy[0], o.y - v_held_xy[1]))
-                if d_held < (vic_max_r + o.radius + 0.016) and o.z_top > (vic_bottom_at_plc - 0.006):
+                if d_held < (vic_max_r + o.radius + 0.020) and o.z_top > (vic_bottom_at_plc - 0.010):
                     blocked = True
                     break
             if not blocked and pen < best_plc_pen:
@@ -1269,8 +1276,8 @@ class ApexBulletAgent(TimeOptimalPickPlaceAgent):
         )
 
         # Phase B: Direct short hop `Victim -> Attacker` while retaining Victim in rear pocket (`aux_gripper = 1.0`)!
-        p_pre_att = p_att_pick + np.array([0.0, 0.0, 0.036], dtype=np.float64)
-        p_post_att = p_att_pick + np.array([0.0, 0.0, 0.038], dtype=np.float64)
+        p_pre_att = p_att_pick + np.array([0.0, 0.0, 0.038], dtype=np.float64)
+        p_post_att = p_att_pick + np.array([0.0, 0.0, 0.040], dtype=np.float64)
         traj_vic_to_att = plan_blended_3d_transfer(
             ik=self._ik,
             p_start=p_ee_vic,
@@ -1282,10 +1289,10 @@ class ApexBulletAgent(TimeOptimalPickPlaceAgent):
             v_max=self._v_max,
             a_max=self._a_max,
             dt=self.env_info.control_dt,
-            swept_radius=0.044,
-            bottom_hang_offset=max(0.014, v_grasp_off - 0.004),
-            min_arch_lift=0.018,
-            max_cart_vel=3.2,
+            swept_radius=0.046,
+            bottom_hang_offset=max(0.015, v_grasp_off - 0.002),
+            min_arch_lift=0.019,
+            max_cart_vel=3.1,
             max_cart_horiz_acc=self.carry_horiz_acc_mps2,
             max_cart_vert_acc=self.carry_vert_acc_mps2,
             start_yaw=best_vic_yaw,
@@ -1319,7 +1326,7 @@ class ApexBulletAgent(TimeOptimalPickPlaceAgent):
         )
 
         # Phase C: Carry BOTH pieces in one hand to `to_sq` and release ONLY Attacker!
-        p_pre_plc = p_att_place + np.array([0.0, 0.0, 0.036], dtype=np.float64)
+        p_pre_plc = p_att_place + np.array([0.0, 0.0, 0.038], dtype=np.float64)
         traj_both_to_dest = plan_blended_3d_transfer(
             ik=self._ik,
             p_start=p_att_pick,
@@ -1331,10 +1338,10 @@ class ApexBulletAgent(TimeOptimalPickPlaceAgent):
             v_max=self._v_max,
             a_max=self._a_max,
             dt=self.env_info.control_dt,
-            swept_radius=0.044,
-            bottom_hang_offset=max(a_grasp_off, v_grasp_off - 0.004),
-            min_arch_lift=0.018,
-            max_cart_vel=3.1,
+            swept_radius=0.046,
+            bottom_hang_offset=max(a_grasp_off, v_grasp_off - 0.002),
+            min_arch_lift=0.019,
+            max_cart_vel=3.0,
             max_cart_horiz_acc=self.carry_horiz_acc_mps2,
             max_cart_vert_acc=self.carry_vert_acc_mps2,
             start_yaw=att_yaw_u,

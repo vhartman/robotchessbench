@@ -12,19 +12,21 @@
 
 ```bash
 pip install -e ".[dev]"
-
-# Optional extras:
-#   pip install -e ".[physx]"   # NVIDIA PhysX 5 (SAPIEN 3) sim-to-sim transfer backend
-#   pip install -e ".[vhacd]"   # PyBullet V-HACD multi-hull Staunton convex decomposition
 ```
 
-The built-in C++ chess engine (`chessbench/chess_core/fast_engine.c`) compiles automatically on first use via `gcc -O3`. To use Stockfish UCI opponents or ELO anchors, install Stockfish on your `PATH` (e.g. `sudo apt install stockfish`) or place a binary at `chessbench/chess_core/bin/stockfish`.
+Optional extras:
+- `pip install -e ".[physx]"` — NVIDIA PhysX 5 (`sapien`) zero-shot sim-to-sim transfer backend (`--sim-backend sapien`).
+- `pip install -e ".[vhacd]"` — PyBullet V-HACD convex decomposition (optional; Staunton pieces automatically use pure-`trimesh` multi-slab convex hulls when `pybullet` is not installed).
+- `pip install -e ".[rl]"` — JAX (`jax`) for running the residual tracking / contact recovery training scripts under `chessbench/rl/`.
+- `pip install -e ".[video]"` — `imageio-ffmpeg` for MP4 export via `--video`.
+
+The built-in C chess engine (`chessbench/chess_core/fast_engine.c`) compiles automatically on first use via `gcc -O3`. To play against Stockfish UCI anchors (`magic_sf1320`..`magic_sf2500`, `apex:engine=stockfish_3000`), install Stockfish on your `PATH` (e.g. `sudo apt install stockfish`) or place a binary at `chessbench/chess_core/bin/stockfish`.
 
 ---
 
 ## Quickstart
 
-### Live Web Interface (MuJoCo Backend)
+### Live Web Interface (MuJoCo Server)
 
 ```bash
 python3 main.py --web --white human --black apex --robot-black agilus --ee-black finray --pieces staunton
@@ -35,7 +37,7 @@ python3 main.py --web --white human --black apex --robot-black agilus --ee-black
 
 ```bash
 python3 -m http.server 8000 --directory web_demo
-# Open http://127.0.0.1:8000 in your browser
+# Open http://127.0.0.1:8000 in your browser (supports drag-and-drop, premoves, untimed human mode, & selectable ELO)
 ```
 
 ### Physical 1v1 Bullet Match (`RealMed` Dynamics + Staunton Pieces)
@@ -49,7 +51,7 @@ python3 main.py \
   --ee-white finray \
   --robot-black fanuc \
   --ee-black robotiq \
-  --dynamics medium \
+  --dynamics-realism medium \
   --off-turn-mode safe_zone \
   --time-control 60+1
 ```
@@ -60,23 +62,32 @@ python3 main.py \
 python3 main.py \
   --white apex \
   --black apex \
+  --pieces staunton \
   --robot-white agilus \
+  --ee-white finray \
   --robot-black fanuc \
-  --dynamics medium \
-  --backend sapien \
+  --ee-black robotiq \
+  --dynamics-realism medium \
+  --sim-backend sapien \
   --time-control 60+1
 ```
 
 ### Zero-GT RGB-D + Wrist Camera Perception (`obs.privileged = None`)
 
 ```bash
+# Dot-free overhead RGB-D + wrist camera state estimator:
 python3 main.py \
-  --white estimated \
+  --white apex_rgbd \
   --black never_timeout \
+  --pieces staunton \
   --robot-white agilus \
   --ee-white finray \
-  --dynamics medium \
+  --dynamics-realism medium \
+  --randomize medium \
   --time-control 60+1
+
+# Intermediate Gaussian pose-noise mode (4.5 mm XY noise):
+python3 main.py --white apex_noisy --black never_timeout --pieces staunton --time-control 60+1
 ```
 
 ### Round-Robin ELO Tournament
@@ -85,11 +96,14 @@ python3 main.py \
 python3 main.py \
   --mode tournament \
   --pieces staunton \
-  --agents apex never_timeout simple \
+  --agents apex apex_rgbd never_timeout simple magic_1000 \
   --robot-white agilus \
+  --ee-white finray \
   --robot-black agilus \
-  --dynamics medium \
+  --ee-black finray \
+  --dynamics-realism medium \
   --time-control 60+1 \
+  --workers 4 \
   --rounds 1 \
   --elo-out elo_results.json
 ```
@@ -113,7 +127,7 @@ cfg = GameConfig(white_obs=ObservationConfig(mode="pixels", cameras=("overhead",
 result = run_game(cfg, VLMMoveAgent(vlm_move_fn=my_vlm_move_fn), MagicAgent(move_delay_sec=0.5))
 ```
 
-API keys for built-in HTTP VLM providers (`make_vlm_backend`) are read from environment variables (`GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `OPENAI_API_KEY`) or `~/.config/chessbench/secrets.env`.
+API keys for built-in HTTP VLM providers (`make_vlm_backend` / `--white vlm_move:provider=gemini,...`) are read from environment variables (`GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `OPENAI_API_KEY`) or `~/.config/chessbench/secrets.env`.
 
 ### Option 2: Low-Level VLA / RL Callable (`VLAPolicyAgent`)
 
@@ -148,17 +162,18 @@ python3 main.py \
 
 ## Configuration & Extensibility
 
-| Dimension | Built-in Options | Extension Hook |
+| Dimension | Built-in CLI / Config Options | Extension Hook |
 | :--- | :--- | :--- |
-| **Physics Backends** | `mujoco` (default), `sapien` (NVIDIA PhysX 5 TGS contact solver + optional Vulkan rendering) | `--backend` / `GameConfig.sim_backend` |
-| **Dynamics Realism** | `nominal` (idealized), `light`, `medium` (`RealMed`: servo lag, control jitter, mass/inertia/friction DR), `hard` | `--dynamics` / `DynamicsRealismConfig.preset(...)` |
-| **Piece Shapes** | `staunton` (3D tournament Staunton meshes + V-HACD multi-convex collision hulls), `sculpted`, `cylinder`, `box`, `mesh` (`--mesh-dir`) | `chessbench.scene.register_piece_set(name, PieceSetCls)` |
-| **Robots** | `agilus` (KUKA KR 4 R600 AGILUS), `fanuc` (FANUC LR Mate 200iD), `openarm` (7-DOF OpenArm v2), `yaskawa` (Motoman GP7), `ur5e`, `franka`, `scara` (SG650) | `chessbench.scene.register_robot(name, RobotSpecCls)` |
-| **End-Effectors** | `finray` (compliant FinRay fingers), `robotiq` (Robotiq 2F-85), `parallel_jaw`, `dual_grip` (single-hand 2-piece capture), `suction` | `chessbench.scene.register_end_effector(name, EESpecCls)` |
-| **Agents** | `apex` (closed-loop tracking + wrist F/T & tactile grasp confirmation + 2-phase SE(3) fallen-piece recovery), `apex_v1`–`apex_v4` (frozen open-loop ladder), `estimated` / `rgbd` (dot-free RGB-D + wrist cam state estimator), `noisy_gt`, `never_timeout`, `simple`, `human`, `vlm_move`, `vlm_ee`, `magic`, `random`, `VLAPolicyAgent` | `chessbench.agents.register_agent(name, factory)` |
-| **Observations** | `privileged` (3D poses + FEN), `state` (proprio + F/T + clock), `pixels` (RGB / RGB-D cameras + proprio, `privileged=None`), `both` | Configurable independently per player (`white_obs`, `black_obs`) |
-| **Off-Turn Rules** | `safe_zone` (off-turn pondering + pre-positioning outside board airspace), `locked`, `unrestricted` | `--off-turn-mode` / `GameConfig.off_turn_mode` |
-| **Chess Engines** | `native` (built-in C++ alpha-beta engine), `strong` (Python), `builtin:depth=2`, `random`, `stockfish` / `uci:/path/to/stockfish` | Subclass `chessbench.chess_core.ChessEngine` |
+| **Physics Backends** | `--sim-backend`: `mujoco` (default), `sapien` (NVIDIA PhysX 5 TGS contact solver + optional Vulkan rendering) | `GameConfig.sim_backend` |
+| **Dynamics Realism** | `--dynamics-realism`: `off` (nominal), `mild`, `medium` (`RealMed`: servo lag, jitter, friction/mass DR), `hard` | `DynamicsRealismConfig.preset(...)` |
+| **Visual / Sensor DR** | `--randomize`: `off`, `mild`, `medium`, `hard` (lighting, board tint, clutter, depth/RGB noise) | `RandomizationConfig.preset(...)` |
+| **Piece Shapes** | `--pieces`: `cylinder` (default), `staunton` (3D tournament Staunton + multi-convex hulls, no `pybullet` required), `sculpted`, `box`, `mesh` (`--mesh-dir`) | `chessbench.scene.register_piece_set(name, PieceSetCls)` |
+| **Robots** | `--robot-white` / `--robot-black`: `fanuc` (LR Mate 200iD), `agilus` (KUKA KR 4 R600), `openarm` (7-DOF), `yaskawa` (Motoman GP7), `ur5e`, `franka`, `scara` (SG650) | `chessbench.scene.register_robot(name, RobotSpecCls)` |
+| **End-Effectors** | `--ee-white` / `--ee-black`: `robotiq` (Robotiq 2F-85), `finray` (compliant FinRay fingers), `dual_grip` (2-zone single-hand capture), `parallel_jaw`, `suction` | `chessbench.scene.register_end_effector(name, EESpecCls)` |
+| **Agents** | `apex` (closed-loop + wrist F/T + 2-phase SE(3) recovery), `apex_v1`–`apex_v4` (frozen open-loop ladder), `apex_rgbd` / `apex_rgbd_overhead` / `apex_rgbd_wrist`, `apex_noisy`, `never_timeout`, `simple`, `human`, `vlm_move`, `vlm_ee`, `magic_apex`, `magic_sf1320`–`magic_sf2500`, `magic_1000`, `magic`, `random`, `VLAPolicyAgent` | `chessbench.agents.register_agent(name, factory)` |
+| **Observations** | `--obs-white` / `--obs-black`: `privileged` (3D poses + FEN), `state` (proprio + F/T + clock), `pixels` (RGB / RGB-D + proprio), `both` | `ObservationConfig` |
+| **Off-Turn Rules** | `--off-turn-mode`: `safe_zone` (off-turn pondering + pre-positioning outside board airspace), `locked`, `unrestricted` | `GameConfig.off_turn_mode` |
+| **Chess Engines** | `native` (built-in C alpha-beta engine), `strong` (Python), `builtin:depth=2`, `random`, `stockfish` / `uci:/path/to/stockfish` | Subclass `chessbench.chess_core.ChessEngine` |
 
 ---
 
