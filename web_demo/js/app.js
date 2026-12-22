@@ -325,6 +325,9 @@ class DemoApp {
     this.gameStarted = false;
     this.selectedSq = -1;
     this.legalMovesFromSelected = [];
+    this.premoveSelectedSq = -1;
+    this.premoveTargets = [];
+    this.premove = null;
     this.lastMove = null;
     this.humanCaptureRef = { count: 0 };
 
@@ -492,9 +495,15 @@ class DemoApp {
       });
     };
 
+    boardEl.addEventListener('contextmenu', (e) => {
+      if (this.premove || this.premoveSelectedSq >= 0) {
+        e.preventDefault();
+        this._clearPremove();
+      }
+    });
+
     boardEl.addEventListener('pointerdown', (e) => {
       if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-      if (!this._isHumanTurn()) return;
       const cell = e.target && e.target.closest ? e.target.closest('.mb-sq') : null;
       if (!cell) return;
       const sq = parseInt(cell.dataset.sq, 10);
@@ -502,6 +511,43 @@ class DemoApp {
 
       const ch = this.game.board[sq];
       const isOwnPiece = !!(ch && ch === ch.toUpperCase());
+
+      // Premove path: during human_vs_robot when it is NOT currently White's interactive turn
+      if (!this._isHumanTurn()) {
+        if (this.gameOver || this.mode !== 'human_vs_robot') return;
+        const isPmTarget = this.premoveSelectedSq >= 0 && this.premoveTargets.includes(sq);
+        if (isPmTarget && sq !== this.premoveSelectedSq) {
+          this._setPremove(this.premoveSelectedSq, sq);
+          return;
+        }
+        if (isOwnPiece) {
+          e.preventDefault();
+          const wasPmSelected = this.premoveSelectedSq === sq;
+          const targets = this._generatePremoveTargets(sq);
+          this.premove = null;
+          this.premoveSelectedSq = targets.length > 0 ? sq : -1;
+          this.premoveTargets = targets;
+          this._renderMiniBoard();
+          if (targets.length > 0) {
+            this._drag = {
+              pointerId: e.pointerId,
+              sq,
+              ch,
+              wasSelected: wasPmSelected,
+              isPremove: true,
+              startX: e.clientX,
+              startY: e.clientY,
+              active: false,
+              ghost: null,
+              hoverSq: -1,
+            };
+          }
+        } else {
+          this._clearPremove();
+        }
+        return;
+      }
+
       const wasSelected = this.selectedSq === sq;
       const isLegalTarget = this.selectedSq >= 0 && this.legalMovesFromSelected.some((m) => m.to === sq);
 
@@ -532,6 +578,7 @@ class DemoApp {
           sq,
           ch,
           wasSelected,
+          isPremove: false,
           startX: e.clientX,
           startY: e.clientY,
           active: false,
@@ -572,7 +619,10 @@ class DemoApp {
           if (prev) prev.classList.remove('drop-hover');
         }
         d.hoverSq = overSq;
-        if (overSq >= 0 && this.legalMovesFromSelected.some((m) => m.to === overSq)) {
+        const validTarget = d.isPremove
+          ? (overSq >= 0 && this.premoveTargets.includes(overSq))
+          : (overSq >= 0 && this.legalMovesFromSelected.some((m) => m.to === overSq));
+        if (validTarget) {
           const next = boardEl.querySelector(`.mb-sq[data-sq="${overSq}"]`);
           if (next) next.classList.add('drop-hover');
         }
@@ -585,10 +635,36 @@ class DemoApp {
       const wasActive = d.active;
       const srcSq = d.sq;
       const wasSelected = d.wasSelected;
+      const isPremove = d.isPremove;
       clearDragVisuals();
       this._drag = null;
 
-      if (cancelled || !this._isHumanTurn()) return;
+      if (cancelled || this.gameOver) return;
+
+      if (isPremove) {
+        if (wasActive) {
+          const dropSq = getSqAtPoint(e.clientX, e.clientY);
+          if (dropSq >= 0 && this.premoveTargets.includes(dropSq)) {
+            if (this._isHumanTurn()) {
+              // Turn switched mid-drag — play immediately if legal!
+              this.premoveSelectedSq = -1;
+              this.premoveTargets = [];
+              const mv = this.game.generateLegalMoves().find((m) => m.from === srcSq && m.to === dropSq && (!m.promo || m.promo === 'Q'));
+              if (mv) this._executePlayerMove(WHITE, mv, this.humanUsesRobot);
+              else this._renderMiniBoard();
+            } else {
+              this._setPremove(srcSq, dropSq);
+            }
+          } else if (dropSq !== srcSq) {
+            this._clearPremove();
+          }
+        } else if (wasSelected) {
+          this._clearPremove();
+        }
+        return;
+      }
+
+      if (!this._isHumanTurn()) return;
       if (wasActive) {
         const dropSq = getSqAtPoint(e.clientX, e.clientY);
         if (dropSq >= 0 && this.legalMovesFromSelected.some((m) => m.to === dropSq)) {
@@ -610,6 +686,63 @@ class DemoApp {
 
     window.addEventListener('pointerup', (e) => finishDrag(e, false));
     window.addEventListener('pointercancel', (e) => finishDrag(e, true));
+  }
+
+  _generatePremoveTargets(fromSq) {
+    const ch = this.game.board[fromSq];
+    if (!ch || ch !== ch.toUpperCase()) return [];
+    const r = fromSq >> 3, f = fromSq & 7;
+    const targets = [];
+    const add = (nr, nf) => {
+      if (nr >= 0 && nr < 8 && nf >= 0 && nf < 8) targets.push(nr * 8 + nf);
+    };
+    const addRays = (dirs) => {
+      for (const [dr, df] of dirs) {
+        for (let nr = r + dr, nf = f + df; nr >= 0 && nr < 8 && nf >= 0 && nf < 8; nr += dr, nf += df) {
+          targets.push(nr * 8 + nf);
+        }
+      }
+    };
+    if (ch === 'P') {
+      add(r + 1, f);
+      if (r === 1) add(r + 2, f);
+      add(r + 1, f - 1);
+      add(r + 1, f + 1);
+    } else if (ch === 'N') {
+      for (const [dr, df] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) add(r + dr, f + df);
+    } else if (ch === 'B') {
+      addRays([[1,1],[1,-1],[-1,1],[-1,-1]]);
+    } else if (ch === 'R') {
+      addRays([[1,0],[-1,0],[0,1],[0,-1]]);
+    } else if (ch === 'Q') {
+      addRays([[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]);
+    } else if (ch === 'K') {
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let df = -1; df <= 1; df++) {
+          if (dr !== 0 || df !== 0) add(r + dr, f + df);
+        }
+      }
+      if (fromSq === 4) {
+        if (this.game.castling.wK) targets.push(6);
+        if (this.game.castling.wQ) targets.push(2);
+      }
+    }
+    return targets;
+  }
+
+  _setPremove(fromSq, toSq) {
+    this.premove = { from: fromSq, to: toSq };
+    this.premoveSelectedSq = -1;
+    this.premoveTargets = [];
+    this._renderMiniBoard();
+    this._setBanner(`Premove queued: ${sqName(fromSq)}→${sqName(toSq)} (right-click board to cancel).`, 'info');
+  }
+
+  _clearPremove() {
+    this.premove = null;
+    this.premoveSelectedSq = -1;
+    this.premoveTargets = [];
+    this._renderMiniBoard();
   }
 
   _commitMoveToSquare(sq) {
@@ -638,6 +771,9 @@ class DemoApp {
     this.gameStarted = this.mode === 'robot_vs_robot';
     this.selectedSq = -1;
     this.legalMovesFromSelected = [];
+    this.premoveSelectedSq = -1;
+    this.premoveTargets = [];
+    this.premove = null;
     this.lastMove = null;
     this.humanCaptureRef = { count: 0 };
     this._aiThinkCooldown = 0.20;
@@ -806,6 +942,24 @@ class DemoApp {
     this.renderer.setActiveClockLed(this.game.turn, false);
     this._aiThinkCooldown = 0.05;
     if (this._isHumanTurn()) {
+      // Execute queued premove immediately if still legal on the new board state
+      if (this.premove) {
+        const pm = this.premove;
+        this.premove = null;
+        this.premoveSelectedSq = -1;
+        this.premoveTargets = [];
+        const legal = this.game.generateLegalMoves();
+        const matches = legal.filter((m) => m.from === pm.from && m.to === pm.to);
+        if (matches.length > 0) {
+          const mv = matches.find((m) => m.promo === 'Q') || matches[0];
+          this._renderMiniBoard();
+          setTimeout(() => {
+            if (this._isHumanTurn()) this._executePlayerMove(WHITE, mv, this.humanUsesRobot);
+          }, 0);
+          return;
+        }
+        this._renderMiniBoard();
+      }
       this._setBanner(
         this.game.inCheck(WHITE) ? 'Check! Your turn (White).' : 'Your turn (White).',
         this.game.inCheck(WHITE) ? 'warn' : 'info',
@@ -920,6 +1074,7 @@ class DemoApp {
     if (!container) return;
     container.innerHTML = '';
     const legalSet = new Set(this.legalMovesFromSelected.map((m) => m.to));
+    const pmTargetSet = new Set(this.premoveTargets);
     for (let r = 7; r >= 0; r--) {
       for (let f = 0; f < 8; f++) {
         const sq = r * 8 + f;
@@ -928,8 +1083,11 @@ class DemoApp {
         cell.dataset.sq = String(sq);
         cell.className = `mb-sq ${(r + f) % 2 === 1 ? 'light' : 'dark'}`;
         if (sq === this.selectedSq) cell.classList.add('selected');
+        else if (sq === this.premoveSelectedSq) cell.classList.add('premove-sel');
+        else if (this.premove && (sq === this.premove.from || sq === this.premove.to)) cell.classList.add('premove');
         else if (this.lastMove && (sq === this.lastMove.from || sq === this.lastMove.to)) cell.classList.add('last');
         if (legalSet.has(sq)) cell.classList.add('legal');
+        else if (pmTargetSet.has(sq)) cell.classList.add('premove-target');
 
         const ch = this.game.board[sq];
         if (ch) {
