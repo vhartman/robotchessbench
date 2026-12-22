@@ -17,6 +17,9 @@ const UNICODE_PIECES = {
   k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟',
 };
 
+const MAT_ORDER = ['Q', 'R', 'B', 'N', 'P'];
+const MAT_VALUE = { Q: 9, R: 5, B: 3, N: 3, P: 1 };
+
 const TIME_CONTROLS = {
   '30+0':   { base: 30,  inc: 0,  label: '30+0 Hyperbullet' },
   '60+1':   { base: 60,  inc: 1,  label: '60+1 Bullet' },
@@ -282,6 +285,8 @@ class DemoApp {
       cardBlack: document.getElementById('card-black'),
       statusWhite: document.getElementById('status-white'),
       statusBlack: document.getElementById('status-black'),
+      matWhite: document.getElementById('mat-white'),
+      matBlack: document.getElementById('mat-black'),
       roleWhite: document.getElementById('role-white'),
       roleBlack: document.getElementById('role-black'),
       banner: document.getElementById('game-banner'),
@@ -329,6 +334,7 @@ class DemoApp {
     this._lastFrameT = performance.now();
     this._physRemainder = 0;
     this._aiThinkCooldown = 0;
+    this._drag = null;
   }
 
   async init() {
@@ -460,6 +466,160 @@ class DemoApp {
       if (e.shiftKey) this._triggerKnockover(sq);
       else this._handleSquareClick(sq);
     });
+
+    this._bindMiniBoardPointerEvents();
+  }
+
+  _bindMiniBoardPointerEvents() {
+    const boardEl = this.els.miniBoard;
+    if (!boardEl) return;
+
+    const getSqAtPoint = (clientX, clientY) => {
+      const el = document.elementFromPoint(clientX, clientY);
+      const cell = el && el.closest ? el.closest('.mb-sq') : null;
+      if (!cell || !boardEl.contains(cell)) return -1;
+      const v = parseInt(cell.dataset.sq, 10);
+      return Number.isNaN(v) ? -1 : v;
+    };
+
+    const clearDragVisuals = () => {
+      if (!this._drag) return;
+      if (this._drag.ghost && this._drag.ghost.parentNode) {
+        this._drag.ghost.parentNode.removeChild(this._drag.ghost);
+      }
+      boardEl.querySelectorAll('.mb-sq.dragging, .mb-sq.drop-hover').forEach((el) => {
+        el.classList.remove('dragging', 'drop-hover');
+      });
+    };
+
+    boardEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      if (!this._isHumanTurn()) return;
+      const cell = e.target && e.target.closest ? e.target.closest('.mb-sq') : null;
+      if (!cell) return;
+      const sq = parseInt(cell.dataset.sq, 10);
+      if (Number.isNaN(sq)) return;
+
+      const ch = this.game.board[sq];
+      const isOwnPiece = !!(ch && ch === ch.toUpperCase());
+      const wasSelected = this.selectedSq === sq;
+      const isLegalTarget = this.selectedSq >= 0 && this.legalMovesFromSelected.some((m) => m.to === sq);
+
+      if (isLegalTarget && !isOwnPiece) {
+        // Direct tap on legal destination square
+        this._commitMoveToSquare(sq);
+        return;
+      }
+
+      if (isOwnPiece) {
+        e.preventDefault();
+        const allLegal = this.game.generateLegalMoves();
+        const fromHere = allLegal.filter((m) => m.from === sq);
+        if (fromHere.length === 0) {
+          this.selectedSq = -1;
+          this.legalMovesFromSelected = [];
+          this._updateHighlights();
+          this._renderMiniBoard();
+          return;
+        }
+        this.selectedSq = sq;
+        this.legalMovesFromSelected = fromHere;
+        this._updateHighlights();
+        this._renderMiniBoard();
+
+        this._drag = {
+          pointerId: e.pointerId,
+          sq,
+          ch,
+          wasSelected,
+          startX: e.clientX,
+          startY: e.clientY,
+          active: false,
+          ghost: null,
+          hoverSq: -1,
+        };
+      } else {
+        this.selectedSq = -1;
+        this.legalMovesFromSelected = [];
+        this._updateHighlights();
+        this._renderMiniBoard();
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      const d = this._drag;
+      if (!d || e.pointerId !== d.pointerId) return;
+      if (!d.active) {
+        if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < 5) return;
+        d.active = true;
+        const srcCell = boardEl.querySelector(`.mb-sq[data-sq="${d.sq}"]`);
+        if (srcCell) srcCell.classList.add('dragging');
+        const ghost = document.createElement('div');
+        ghost.className = `drag-ghost ${d.ch === d.ch.toUpperCase() ? 'piece-w' : 'piece-b'}`;
+        ghost.textContent = UNICODE_PIECES[d.ch] || '';
+        document.body.appendChild(ghost);
+        d.ghost = ghost;
+      }
+      e.preventDefault();
+      if (d.ghost) {
+        d.ghost.style.left = `${e.clientX}px`;
+        d.ghost.style.top = `${e.clientY}px`;
+      }
+      const overSq = getSqAtPoint(e.clientX, e.clientY);
+      if (overSq !== d.hoverSq) {
+        if (d.hoverSq >= 0) {
+          const prev = boardEl.querySelector(`.mb-sq[data-sq="${d.hoverSq}"]`);
+          if (prev) prev.classList.remove('drop-hover');
+        }
+        d.hoverSq = overSq;
+        if (overSq >= 0 && this.legalMovesFromSelected.some((m) => m.to === overSq)) {
+          const next = boardEl.querySelector(`.mb-sq[data-sq="${overSq}"]`);
+          if (next) next.classList.add('drop-hover');
+        }
+      }
+    }, { passive: false });
+
+    const finishDrag = (e, cancelled) => {
+      const d = this._drag;
+      if (!d || e.pointerId !== d.pointerId) return;
+      const wasActive = d.active;
+      const srcSq = d.sq;
+      const wasSelected = d.wasSelected;
+      clearDragVisuals();
+      this._drag = null;
+
+      if (cancelled || !this._isHumanTurn()) return;
+      if (wasActive) {
+        const dropSq = getSqAtPoint(e.clientX, e.clientY);
+        if (dropSq >= 0 && this.legalMovesFromSelected.some((m) => m.to === dropSq)) {
+          this._commitMoveToSquare(dropSq);
+        } else if (dropSq !== srcSq) {
+          this.selectedSq = -1;
+          this.legalMovesFromSelected = [];
+          this._updateHighlights();
+          this._renderMiniBoard();
+        }
+      } else if (wasSelected) {
+        // Second click on already-selected piece deselects it
+        this.selectedSq = -1;
+        this.legalMovesFromSelected = [];
+        this._updateHighlights();
+        this._renderMiniBoard();
+      }
+    };
+
+    window.addEventListener('pointerup', (e) => finishDrag(e, false));
+    window.addEventListener('pointercancel', (e) => finishDrag(e, true));
+  }
+
+  _commitMoveToSquare(sq) {
+    const matches = this.legalMovesFromSelected.filter((m) => m.to === sq);
+    if (matches.length === 0) return false;
+    const mv = matches.find((m) => m.promo === 'Q') || matches[0];
+    this.selectedSq = -1;
+    this.legalMovesFromSelected = [];
+    this._executePlayerMove(WHITE, mv, this.humanUsesRobot);
+    return true;
   }
 
   resetGame() {
@@ -491,6 +651,7 @@ class DemoApp {
     this._renderMiniBoard();
     this._renderMoveLog();
     this._updateClocksUI();
+    this._updateMaterialUI();
     this._updateHighlights();
     this.renderer.setActiveClockLed(WHITE, false);
   }
@@ -630,6 +791,7 @@ class DemoApp {
     this._renderMiniBoard();
     this._updateHighlights();
     this._updateClocksUI();
+    this._updateMaterialUI();
 
     const out = this.game.getOutcome();
     if (out.over) {
@@ -712,6 +874,47 @@ class DemoApp {
     this.els.clockBlack.classList.toggle('low', this.clocks.black < 10);
   }
 
+  _updateMaterialUI() {
+    if (!this.els.matWhite || !this.els.matBlack) return;
+    const cntW = { Q: 0, R: 0, B: 0, N: 0, P: 0 };
+    const cntB = { Q: 0, R: 0, B: 0, N: 0, P: 0 };
+    let scoreW = 0;
+    let scoreB = 0;
+
+    for (let sq = 0; sq < 64; sq++) {
+      const ch = this.game.board[sq];
+      if (!ch) continue;
+      const pt = ch.toUpperCase();
+      if (!(pt in MAT_VALUE)) continue;
+      if (ch === pt) {
+        cntW[pt]++;
+        scoreW += MAT_VALUE[pt];
+      } else {
+        cntB[pt]++;
+        scoreB += MAT_VALUE[pt];
+      }
+    }
+
+    const diff = scoreW - scoreB;
+    let htmlW = '';
+    let htmlB = '';
+    // Lichess-style piece imbalance: show extra pieces each side holds (solid silhouettes) + net +N advantage
+    for (const pt of MAT_ORDER) {
+      const d = cntW[pt] - cntB[pt];
+      const glyph = UNICODE_PIECES[pt.toLowerCase()];
+      if (d > 0) {
+        htmlW += `<span class="mat-piece pw">${glyph.repeat(d)}</span>`;
+      } else if (d < 0) {
+        htmlB += `<span class="mat-piece pb">${glyph.repeat(-d)}</span>`;
+      }
+    }
+    if (diff > 0) htmlW += `<span class="mat-adv">+${diff}</span>`;
+    if (diff < 0) htmlB += `<span class="mat-adv">+${-diff}</span>`;
+
+    this.els.matWhite.innerHTML = htmlW;
+    this.els.matBlack.innerHTML = htmlB;
+  }
+
   _renderMiniBoard() {
     const container = this.els.miniBoard;
     if (!container) return;
@@ -722,6 +925,7 @@ class DemoApp {
         const sq = r * 8 + f;
         const cell = document.createElement('button');
         cell.type = 'button';
+        cell.dataset.sq = String(sq);
         cell.className = `mb-sq ${(r + f) % 2 === 1 ? 'light' : 'dark'}`;
         if (sq === this.selectedSq) cell.classList.add('selected');
         else if (this.lastMove && (sq === this.lastMove.from || sq === this.lastMove.to)) cell.classList.add('last');
@@ -733,7 +937,6 @@ class DemoApp {
           cell.classList.add(ch === ch.toUpperCase() ? 'piece-w' : 'piece-b');
         }
         cell.title = sqName(sq);
-        cell.addEventListener('click', () => this._handleSquareClick(sq));
         container.appendChild(cell);
       }
     }
