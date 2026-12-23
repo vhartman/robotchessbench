@@ -348,7 +348,7 @@ class DemoApp {
     this.simSpeed = 1.0;
     this.humanUsesRobot = false;
     this.humanUntimed = false;
-    this.robotElo = { white: '1500', black: '1500' };
+    this.robotElo = { white: '1800', black: '1800' };
     this._pendingPromoMatches = null;
 
     this.clocks = { white: 60, black: 60 };
@@ -944,9 +944,14 @@ class DemoApp {
     const hCol = this._humanColor();
     if (!this._anyActiveTurnBusy() && !this.gameOver && this._isHumanMode() && this.game.turn === hCol) {
       const waitSettleThenRecover = (pollsLeft, triesLeft) => {
-        if (this._anyActiveTurnBusy() || this.gameOver) return;
+        if (this._anyActiveTurnBusy() || this.gameOver) {
+          // Ensure human's idle arm doesn't remain parked over the board if another move started
+          this.robots[hCol].returnToHome();
+          return;
+        }
         const fallen = this.pieceTracker.findDisorderedPieces();
         if (fallen.length === 0) {
+          this.robots[hCol].returnToHome();
           this._setBanner(`Piece physically uprighted! Your turn (${hCol === WHITE ? 'White' : 'Black'}).`, 'info');
           return;
         }
@@ -956,6 +961,7 @@ class DemoApp {
           return;
         }
         if (triesLeft <= 0) {
+          this.robots[hCol].returnToHome();
           this._setBanner('Recovery attempts exhausted — try again or click New Game.', 'warn');
           return;
         }
@@ -1017,6 +1023,10 @@ class DemoApp {
       this.game.makeMove(mvWithSan);
       this.lastMove = mvWithSan;
       this.clocks[color] += tc.inc;
+      // If the human's arm was left out over the board (e.g. mid-recovery), retract it home cleanly
+      if (this._isHumanMode() && color === this._humanColor()) {
+        this.robots[color].returnToHome();
+      }
       this._afterMoveCommitted();
       return;
     }
@@ -1053,6 +1063,10 @@ class DemoApp {
       this.game.makeMove(mvWithSan);
       this.lastMove = mvWithSan;
       this.clocks[color] += tc.inc;
+      // If the human's arm physically executed the move, retract it back home out of the camera view
+      if (this._isHumanMode() && color === this._humanColor()) {
+        this.robots[color].returnToHome();
+      }
       this._afterMoveCommitted();
     });
   }
@@ -1113,7 +1127,7 @@ class DemoApp {
     this._aiThinkCooldown -= dt;
     if (this._aiThinkCooldown > 0) return;
 
-    const eloKey = this.robotElo[turn] || '1500';
+    const eloKey = this.robotElo[turn] || '1800';
     const best = searchBestMove(this.game, {
       elo: eloKey,
       timePressure: this.clocks[turn] < 10,

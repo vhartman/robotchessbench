@@ -589,6 +589,50 @@ export class ApexAgilusAgent {
     return qPrev;
   }
 
+  _pushJointPathTOPP(qWaypoints, opts = {}) {
+    const {
+      gripNorm = 0.0,
+      speedMult = 0.9,
+      minDur = 0.20,
+      label = '',
+      onFinish = null,
+    } = opts;
+    if (!qWaypoints || qWaypoints.length < 2) {
+      return qWaypoints && qWaypoints[0] ? qWaypoints[0] : this._readCurrentQ();
+    }
+
+    const qs = [Float64Array.from(qWaypoints[0])];
+    for (let seg = 0; seg < qWaypoints.length - 1; seg++) {
+      const qa = qWaypoints[seg];
+      const qb = qWaypoints[seg + 1];
+      let maxD = 0;
+      for (let j = 0; j < 6; j++) maxD = Math.max(maxD, Math.abs(qb[j] - qa[j]));
+      const steps = Math.max(8, Math.ceil(maxD / 0.06));
+      for (let k = 1; k <= steps; k++) {
+        const u = k / steps;
+        const qk = new Float64Array(6);
+        for (let j = 0; j < 6; j++) qk[j] = qa[j] + (qb[j] - qa[j]) * u;
+        qs.push(qk);
+      }
+    }
+
+    const vLim = this.ik.maxVel.map((v) => v * this.velScale);
+    const aLim = this.ik.maxAcc.map((a) => a * this.accScale);
+    const { times, totalDur } = timeParameterizeTOPP(qs, vLim, aLim, speedMult, minDur);
+
+    this.queue.push({
+      qs,
+      times,
+      dur: totalDur,
+      elapsed: 0,
+      cursor: 0,
+      grip: this._gripCmd(gripNorm),
+      label,
+      onFinish,
+    });
+    return qs[qs.length - 1];
+  }
+
   _pushDwell(qHold, gripNorm, dur, label = '', onFinish = null) {
     const qCopy = Float64Array.from(qHold);
     this.queue.push({
@@ -1193,6 +1237,36 @@ export class ApexAgilusAgent {
     this._pushBlendedTOPP(qCur, [fkCur.pos, pPoise], {
       startYaw: yCur, endYaw: 0.0, gripNorm: 0.0, speedMult: 0.80, minDur: 0.16, label: 'Pre-positioning',
     });
+  }
+
+  returnToHome() {
+    if (this.busy && !this.isOffTurnMove) return;
+    const qCur = this._readCurrentQ();
+    const fkCur = this.ik.forwardKinematics(qCur);
+    const fkHome = this.ik.forwardKinematics(this.ik.homeQ);
+    // Skip if already parked near home
+    let maxDq = 0;
+    for (let i = 0; i < 6; i++) maxDq = Math.max(maxDq, Math.abs(qCur[i] - this.ik.homeQ[i]));
+    if (maxDq < 0.06) return;
+
+    this.queue = [];
+    this.activeSeg = null;
+    this.busy = true;
+    this.isOffTurnMove = true;
+    this.onTurnComplete = null;
+
+    // Lift clear of tall Staunton pieces first if arm is currently low over the board
+    if (fkCur.pos[2] < 0.175 && Math.abs(fkCur.pos[0]) < 0.26 && Math.abs(fkCur.pos[1]) < 0.26) {
+      const yCur = this.ik.extractWorldYaw(qCur);
+      const qLift = this.ik.solveGrasp([fkCur.pos[0], fkCur.pos[1], Math.max(0.20, fkHome.pos[2])], yCur, 0.0, 0.0, qCur);
+      this._pushJointPathTOPP([qCur, qLift, Float64Array.from(this.ik.homeQ)], {
+        gripNorm: 0.0, speedMult: 0.85, minDur: 0.28, label: 'Returning home',
+      });
+    } else {
+      this._pushJointPathTOPP([qCur, Float64Array.from(this.ik.homeQ)], {
+        gripNorm: 0.0, speedMult: 0.85, minDur: 0.24, label: 'Returning home',
+      });
+    }
   }
 
   executeMove(mv, pieceTracker, onComplete) {
