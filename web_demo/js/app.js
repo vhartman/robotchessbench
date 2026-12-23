@@ -621,6 +621,17 @@ class DemoApp {
     this._bindMiniBoardPointerEvents();
   }
 
+  _clearDragVisuals() {
+    if (this._drag && this._drag.ghost && this._drag.ghost.parentNode) {
+      this._drag.ghost.parentNode.removeChild(this._drag.ghost);
+    }
+    if (this.els.miniBoard) {
+      this.els.miniBoard.querySelectorAll('.mb-sq.dragging, .mb-sq.drop-hover').forEach((el) => {
+        el.classList.remove('dragging', 'drop-hover');
+      });
+    }
+  }
+
   _bindMiniBoardPointerEvents() {
     const boardEl = this.els.miniBoard;
     if (!boardEl) return;
@@ -633,15 +644,7 @@ class DemoApp {
       return Number.isNaN(v) ? -1 : v;
     };
 
-    const clearDragVisuals = () => {
-      if (!this._drag) return;
-      if (this._drag.ghost && this._drag.ghost.parentNode) {
-        this._drag.ghost.parentNode.removeChild(this._drag.ghost);
-      }
-      boardEl.querySelectorAll('.mb-sq.dragging, .mb-sq.drop-hover').forEach((el) => {
-        el.classList.remove('dragging', 'drop-hover');
-      });
-    };
+    const clearDragVisuals = () => this._clearDragVisuals();
 
     boardEl.addEventListener('contextmenu', (e) => {
       if (this.premove || this.premoveSelectedSq >= 0) {
@@ -694,6 +697,13 @@ class DemoApp {
           this._clearPremove();
         }
         return;
+      }
+
+      // Belt-and-suspenders: never keep stale premove highlights once it is the human's turn
+      if (this.premove || this.premoveSelectedSq >= 0 || this.premoveTargets.length > 0) {
+        this.premove = null;
+        this.premoveSelectedSq = -1;
+        this.premoveTargets = [];
       }
 
       const wasSelected = this.selectedSq === sq;
@@ -790,19 +800,45 @@ class DemoApp {
       if (cancelled || this.gameOver) return;
 
       if (isPremove) {
+        if (this._isHumanTurn()) {
+          // Turn switched to human before pointerup — transition cleanly out of premove mode!
+          this.premove = null;
+          this.premoveSelectedSq = -1;
+          this.premoveTargets = [];
+          if (wasActive) {
+            const dropSq = getSqAtPoint(e.clientX, e.clientY);
+            const matches = dropSq >= 0
+              ? this.game.generateLegalMoves().filter((m) => m.from === srcSq && m.to === dropSq)
+              : [];
+            if (matches.length > 0) {
+              this._dispatchHumanMatches(matches);
+              return;
+            }
+            this.selectedSq = -1;
+            this.legalMovesFromSelected = [];
+            this._updateHighlights();
+            this._renderMiniBoard();
+          } else {
+            // Simple click that started on opponent's turn and released on human's turn
+            const fromHere = this._isOwnPieceChar(this.game.board[srcSq])
+              ? this.game.generateLegalMoves().filter((m) => m.from === srcSq)
+              : [];
+            if (!wasSelected && fromHere.length > 0) {
+              this.selectedSq = srcSq;
+              this.legalMovesFromSelected = fromHere;
+            } else {
+              this.selectedSq = -1;
+              this.legalMovesFromSelected = [];
+            }
+            this._updateHighlights();
+            this._renderMiniBoard();
+          }
+          return;
+        }
         if (wasActive) {
           const dropSq = getSqAtPoint(e.clientX, e.clientY);
           if (dropSq >= 0 && this.premoveTargets.includes(dropSq)) {
-            if (this._isHumanTurn()) {
-              // Turn switched mid-drag — play immediately if legal!
-              this.premoveSelectedSq = -1;
-              this.premoveTargets = [];
-              const matches = this.game.generateLegalMoves().filter((m) => m.from === srcSq && m.to === dropSq);
-              if (matches.length > 0) this._dispatchHumanMatches(matches);
-              else this._renderMiniBoard();
-            } else {
-              this._setPremove(srcSq, dropSq);
-            }
+            this._setPremove(srcSq, dropSq);
           } else if (dropSq !== srcSq) {
             this._clearPremove();
           }
@@ -962,6 +998,8 @@ class DemoApp {
 
   resetGame() {
     this._closePromoPicker();
+    this._clearDragVisuals();
+    this._drag = null;
     this.mujoco.mj_resetData(this.model, this.data);
     this.robots.white.reset();
     this.robots.black.reset();
@@ -1153,6 +1191,12 @@ class DemoApp {
     const out = this.game.getOutcome();
     if (out.over) {
       this.gameOver = true;
+      this._clearDragVisuals();
+      this._drag = null;
+      this.premove = null;
+      this.premoveSelectedSq = -1;
+      this.premoveTargets = [];
+      this._renderMiniBoard();
       const msg = out.winner
         ? `${out.reason}! ${out.winner === WHITE ? 'White' : 'Black'} wins.`
         : `Draw by ${out.reason}.`;
@@ -1165,12 +1209,14 @@ class DemoApp {
     if (this._isHumanTurn()) {
       const hCol = this._humanColor();
       const hName = hCol === WHITE ? 'White' : 'Black';
-      // Execute queued premove immediately if still legal on the new board state
+      // 1. Execute queued premove immediately if still legal on the new board state
       if (this.premove) {
         const pm = this.premove;
         this.premove = null;
         this.premoveSelectedSq = -1;
         this.premoveTargets = [];
+        this._clearDragVisuals();
+        this._drag = null;
         const legal = this.game.generateLegalMoves();
         const matches = legal.filter((m) => m.from === pm.from && m.to === pm.to);
         if (matches.length > 0) {
@@ -1181,6 +1227,50 @@ class DemoApp {
           }, 0);
           return;
         }
+        this._renderMiniBoard();
+      } else if (this._drag && this._drag.isPremove) {
+        // 2. User was mid-drag on a premove when opponent finished — promote to live turn drag (or cancel if captured/pinned)
+        const d = this._drag;
+        this.premoveSelectedSq = -1;
+        this.premoveTargets = [];
+        const fromHere = this._isOwnPieceChar(this.game.board[d.sq])
+          ? this.game.generateLegalMoves().filter((m) => m.from === d.sq)
+          : [];
+        if (fromHere.length > 0) {
+          d.isPremove = false;
+          d.hoverSq = -1;
+          this.selectedSq = d.sq;
+          this.legalMovesFromSelected = fromHere;
+          this._updateHighlights();
+          this._renderMiniBoard();
+          if (d.active && this.els.miniBoard) {
+            const srcCell = this.els.miniBoard.querySelector(`.mb-sq[data-sq="${d.sq}"]`);
+            if (srcCell) srcCell.classList.add('dragging');
+          }
+        } else {
+          this._clearDragVisuals();
+          this._drag = null;
+          this.selectedSq = -1;
+          this.legalMovesFromSelected = [];
+          this._updateHighlights();
+          this._renderMiniBoard();
+        }
+      } else if (this.premoveSelectedSq >= 0 || this.premoveTargets.length > 0) {
+        // 3. User had clicked a piece to premove when opponent finished — promote to normal selection (or clear)
+        const pmSq = this.premoveSelectedSq;
+        this.premoveSelectedSq = -1;
+        this.premoveTargets = [];
+        const fromHere = pmSq >= 0 && this._isOwnPieceChar(this.game.board[pmSq])
+          ? this.game.generateLegalMoves().filter((m) => m.from === pmSq)
+          : [];
+        if (fromHere.length > 0) {
+          this.selectedSq = pmSq;
+          this.legalMovesFromSelected = fromHere;
+        } else {
+          this.selectedSq = -1;
+          this.legalMovesFromSelected = [];
+        }
+        this._updateHighlights();
         this._renderMiniBoard();
       }
       this._setBanner(
