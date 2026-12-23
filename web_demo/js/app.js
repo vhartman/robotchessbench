@@ -13,9 +13,81 @@ import { ApexAgilusAgent } from './robot_controller.js';
 import { MuJoCoThreeRenderer } from './mujoco_renderer.js';
 
 const UNICODE_PIECES = {
-  K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙',
-  k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟',
+  K: '♔\uFE0E', Q: '♕\uFE0E', R: '♖\uFE0E', B: '♗\uFE0E', N: '♘\uFE0E', P: '♙\uFE0E',
+  k: '♚\uFE0E', q: '♛\uFE0E', r: '♜\uFE0E', b: '♝\uFE0E', n: '♞\uFE0E', p: '♟\uFE0E',
 };
+
+/**
+ * Crisp high-contrast Staunton vector SVG pieces (cburnett-style silhouettes, 100% offline).
+ * Solid ivory-white fill + bold dark outline for White; deep charcoal fill + silver inner detail for Black.
+ */
+function pieceSVG(ch) {
+  if (!ch) return '';
+  const isW = ch === ch.toUpperCase();
+  const fill = isW ? '#ffffff' : '#1b1e24';
+  const stroke = isW ? '#181a1f' : '#0b0d11';
+  const detail = isW ? '#181a1f' : '#e5e7eb';
+  const t = ch.toUpperCase();
+  let body = '';
+
+  if (t === 'P') {
+    body = `
+      <path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z"
+        fill="${fill}" stroke="${stroke}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      ${!isW ? '<path d="M13 37.5h19" fill="none" stroke="' + detail + '" stroke-width="1.2" stroke-linecap="round"/>' : ''}`;
+  } else if (t === 'R') {
+    body = `
+      <g fill="${fill}" stroke="${stroke}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/>
+        <path d="M34 14l-3 3H14l-3-3"/>
+        <path d="M31 17v12.5H14V17"/>
+        <path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/>
+        <path d="M11 14h23" fill="none" stroke="${detail}" stroke-width="1.2"/>
+        ${!isW ? '<path d="M14 17h17M14 29.5h17M12.5 32h20M11 36h23" fill="none" stroke="' + detail + '" stroke-width="1.15"/>' : ''}
+      </g>`;
+  } else if (t === 'N') {
+    body = `
+      <g stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="${fill}" stroke="${stroke}" stroke-width="1.65"/>
+        <path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.04-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.99-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.99 2.5-3c1 0 1 3 1 3" fill="${fill}" stroke="${stroke}" stroke-width="1.65"/>
+        <circle cx="15" cy="15.5" r="1.25" fill="${detail}" stroke="none"/>
+        <path d="M9.5 25.5a.9.9 0 1 1-1.3 0 .9.9 0 0 1 1.3 0z" fill="${detail}" stroke="none"/>
+        <path d="M24.55 10.4l-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34-2.37-4.49-5.79-6.64-9.19-7.16l-.51-.1z" fill="${detail}" stroke="none" opacity="${isW ? '0.18' : '0.85'}"/>
+        ${!isW ? '<path d="M15 36.5h22" fill="none" stroke="' + detail + '" stroke-width="1.15"/>' : ''}
+      </g>`;
+  } else if (t === 'B') {
+    body = `
+      <g fill="${fill}" stroke="${stroke}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.46 3-2 3-2z"/>
+        <path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/>
+        <circle cx="22.5" cy="8" r="2.5"/>
+        <path d="M17.5 26h10M15 30h15M22.5 15.5v5M20 18h5" fill="none" stroke="${detail}" stroke-width="1.5"/>
+      </g>`;
+  } else if (t === 'Q') {
+    body = `
+      <g fill="${fill}" stroke="${stroke}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6" cy="12" r="2.6"/>
+        <circle cx="14" cy="9" r="2.6"/>
+        <circle cx="22.5" cy="8" r="2.6"/>
+        <circle cx="31" cy="9" r="2.6"/>
+        <circle cx="39" cy="12" r="2.6"/>
+        <path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z"/>
+        <path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/>
+        <path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none" stroke="${detail}" stroke-width="1.35"/>
+        ${!isW ? '<path d="M11 38.5a35 35 1 0 0 23 0" fill="none" stroke="' + detail + '" stroke-width="1.2"/>' : ''}
+      </g>`;
+  } else if (t === 'K') {
+    body = `
+      <g fill="${fill}" stroke="${stroke}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22.5 11.63V6M20 8h5" fill="none" stroke="${stroke}" stroke-width="2.1"/>
+        ${!isW ? '<path d="M22.5 11.63V6M20 8h5" fill="none" stroke="' + detail + '" stroke-width="1.0"/>' : ''}
+        <path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/>
+        <path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/>
+        <path d="M11.5 30c5.5-3 15.5-3 21 0M11.5 33.5c5.5-3 15.5-3 21 0M11.5 37c5.5-3 15.5-3 21 0" fill="none" stroke="${detail}" stroke-width="1.35"/>
+      </g>`;
+  }
+  return `<svg class="piece-svg" viewBox="0 0 45 45" aria-hidden="true">${body}</svg>`;
+}
 
 const MAT_ORDER = ['Q', 'R', 'B', 'N', 'P'];
 const MAT_VALUE = { Q: 9, R: 5, B: 3, N: 3, P: 1 };
@@ -679,7 +751,7 @@ class DemoApp {
         if (srcCell) srcCell.classList.add('dragging');
         const ghost = document.createElement('div');
         ghost.className = `drag-ghost ${d.ch === d.ch.toUpperCase() ? 'piece-w' : 'piece-b'}`;
-        ghost.textContent = UNICODE_PIECES[d.ch] || '';
+        ghost.innerHTML = pieceSVG(d.ch);
         document.body.appendChild(ghost);
         d.ghost = ghost;
       }
@@ -850,7 +922,7 @@ class DemoApp {
       btn.type = 'button';
       btn.className = `promo-btn ${isW ? 'piece-w' : 'piece-b'}`;
       const glyphChar = isW ? def.code : def.code.toLowerCase();
-      btn.innerHTML = `<span class="glyph">${UNICODE_PIECES[glyphChar]}</span><span class="lbl">${def.label}</span>`;
+      btn.innerHTML = `<span class="glyph">${pieceSVG(glyphChar)}</span><span class="lbl">${def.label}</span>`;
       btn.addEventListener('click', () => {
         this._closePromoPicker();
         this._executePlayerMove(this._humanColor(), mv, this.humanUsesRobot);
@@ -1246,7 +1318,7 @@ class DemoApp {
 
         const ch = this.game.board[sq];
         if (ch) {
-          cell.textContent = UNICODE_PIECES[ch];
+          cell.innerHTML = pieceSVG(ch);
           cell.classList.add(ch === ch.toUpperCase() ? 'piece-w' : 'piece-b');
         }
         cell.title = sqName(sq);

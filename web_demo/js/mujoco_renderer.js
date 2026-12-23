@@ -200,11 +200,23 @@ export class MuJoCoThreeRenderer {
         color.setHex(0x1b202d);
         roughness = 0.85;
         metalness = 0.05;
+      } else if (
+        gtype === GT.mjGEOM_BOX.value &&
+        Math.abs(r - 0.90) < 0.03 &&
+        Math.abs(gr - 0.83) < 0.03 &&
+        Math.abs(b - 0.70) < 0.03
+      ) {
+        // Slightly warmer maple for light squares so white Staunton pieces pop clearly in 3D
+        color.setRGB(0.80, 0.69, 0.53);
+        roughness = 0.62;
+        metalness = 0.02;
       } else if (gtype === GT.mjGEOM_MESH.value) {
         // Satin lacquer look for Staunton pieces & powder-coated KUKA Agilus castings
         const isOrange = r > 0.8 && gr > 0.3 && b < 0.2;
-        roughness = isOrange ? 0.34 : 0.32;
-        metalness = isOrange ? 0.16 : 0.10;
+        const isWhitePiece = r > 0.88 && gr > 0.85 && b > 0.78;
+        if (isWhitePiece) color.setRGB(0.98, 0.97, 0.94);
+        roughness = isOrange ? 0.34 : (isWhitePiece ? 0.28 : 0.30);
+        metalness = isOrange ? 0.16 : 0.08;
       }
 
       const mat = new THREE.MeshStandardMaterial({
