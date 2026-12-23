@@ -413,16 +413,37 @@ class ChessWebServer:
         jnt_id = mujoco.mj_name2id(env.model, mujoco.mjtObj.mjOBJ_JOINT, inst.joint_name)
         if jnt_id < 0:
             return
+        qpos_adr = int(env.model.jnt_qposadr[jnt_id])
         dof = int(env.model.jnt_dofadr[jnt_id])
         angle = float(self._rng.uniform(0.0, 2.0 * np.pi))
-        v_lin = 0.24
-        v_ang = 14.0
+        tilt_ax_x = -float(np.sin(angle))
+        tilt_ax_y = float(np.cos(angle))
+        half_tilt = float(np.radians(34.0) * 0.5)
+        tw = float(np.cos(half_tilt))
+        tx = tilt_ax_x * float(np.sin(half_tilt))
+        ty = tilt_ax_y * float(np.sin(half_tilt))
+
+        qw, qx, qy, qz = [float(env.data.qpos[qpos_adr + i]) for i in range(3, 7)]
+        nw = tw * qw - tx * qx - ty * qy
+        nx = tw * qx + tx * qw + ty * qz
+        ny = tw * qy - tx * qz + ty * qw
+        nz = tw * qz + tx * qy - ty * qx
+        nrm = float(np.sqrt(nw * nw + nx * nx + ny * ny + nz * nz)) or 1.0
+        env.data.qpos[qpos_adr + 2] += 0.008
+        env.data.qpos[qpos_adr + 3] = nw / nrm
+        env.data.qpos[qpos_adr + 4] = nx / nrm
+        env.data.qpos[qpos_adr + 5] = ny / nrm
+        env.data.qpos[qpos_adr + 6] = nz / nrm
+
+        v_lin = 0.28
+        v_ang = 26.0
         env.data.qvel[dof + 0] = np.cos(angle) * v_lin
         env.data.qvel[dof + 1] = np.sin(angle) * v_lin
-        env.data.qvel[dof + 2] = 0.07
-        env.data.qvel[dof + 3] = -np.sin(angle) * v_ang
-        env.data.qvel[dof + 4] = np.cos(angle) * v_ang
+        env.data.qvel[dof + 2] = 0.12
+        env.data.qvel[dof + 3] = tilt_ax_x * v_ang
+        env.data.qvel[dof + 4] = tilt_ax_y * v_ang
         env.data.qvel[dof + 5] = float(self._rng.uniform(-1.5, 1.5))
+        mujoco.mj_forward(env.model, env.data)
         sq_str = square_name(chosen.square) if chosen.square is not None else "?"
         self._last_knock_msg = f"Knocked {chosen.color.value.capitalize()} {chosen.piece_type.value} on {sq_str}!"
         self._knock_seq += 1
@@ -1189,7 +1210,10 @@ _HTML_PAGE = r"""<!DOCTYPE html>
             <option value="30+0" selected>30+0 Ultrabullet</option>
             <option value="60+0">60+0 Bullet</option>
             <option value="60+1">60+1 Bullet</option>
-            <option value="180+2">180+2 Blitz</option>
+            <option value="180+2">3+2 Blitz</option>
+            <option value="300+5">5+5 Rapid</option>
+            <option value="600+5">10+5 Rapid</option>
+            <option value="900+10">15+10 Classical</option>
           </select>
         </label>
         <label class="full">Off-Turn Robot Policy

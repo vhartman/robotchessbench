@@ -9,6 +9,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 export const CAMERA_PRESETS = {
   broadcast: { pos: [0.82, -0.78, 0.72], target: [0.0, 0.0, 0.09] },
   white:     { pos: [0.00, -0.72, 0.56], target: [0.0, 0.03, 0.04] },
+  black:     { pos: [0.00,  0.72, 0.56], target: [0.0, -0.03, 0.04] },
   overhead:  { pos: [0.00, -0.02, 0.88], target: [0.0, 0.00, 0.02] },
   side:      { pos: [0.76,  0.00, 0.42], target: [0.0, 0.00, 0.08] },
 };

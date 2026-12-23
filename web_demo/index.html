@@ -288,13 +288,19 @@
     }
     .btn-secondary:hover { background: #243047; }
 
+    .board-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 344px;
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
     .mini-board {
       display: grid;
       grid-template-columns: repeat(8, minmax(0, 1fr));
       grid-template-rows: repeat(8, minmax(0, 1fr));
       aspect-ratio: 1 / 1;
       width: 100%;
-      max-width: 344px;
       flex-shrink: 0;
       margin: 0 auto;
       border-radius: 6px;
@@ -302,6 +308,62 @@
       border: 1px solid var(--border);
       touch-action: none;
     }
+    .promo-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 15, 25, 0.76);
+      backdrop-filter: blur(4px);
+      border-radius: 6px;
+      z-index: 30;
+    }
+    .promo-overlay.open { display: flex; }
+    .promo-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+    .promo-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .promo-choices {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .promo-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      width: 56px;
+      height: 58px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    .promo-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      background: #243047;
+    }
+    .promo-btn .glyph { font-size: 26px; line-height: 1; }
+    .promo-btn .lbl { font-size: 10px; color: var(--muted); }
+    .promo-btn.piece-w .glyph { color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.85); }
+    .promo-btn.piece-b .glyph { color: #111318; text-shadow: 0 1px 2px rgba(255,255,255,0.45); }
     .mb-sq {
       border: 0;
       padding: 0;
@@ -444,10 +506,13 @@
       .clocks { order: 1; gap: 6px; }
       .clock-card { padding: 6px 8px; }
       .clock-time { font-size: 18px; }
-      .mini-board {
+      .board-wrap {
         order: 2;
         width: min(calc(100vw - 20px), 340px, 46dvh);
         max-width: 100%;
+      }
+      .mini-board {
+        width: 100%;
       }
       .mb-sq {
         font-size: clamp(16px, min(7.2vw, 4.4dvh), 26px);
@@ -474,7 +539,8 @@
 
       <div class="cam-bar">
         <button class="cam-btn active" data-cam="broadcast">Broadcast</button>
-        <button class="cam-btn" data-cam="white">White View</button>
+        <button class="cam-btn" data-cam="white">White</button>
+        <button class="cam-btn" data-cam="black">Black</button>
         <button class="cam-btn" data-cam="overhead">Overhead</button>
         <button class="cam-btn" data-cam="side">Side</button>
       </div>
@@ -509,7 +575,8 @@
         <div class="ctrl-group full">
           <label for="mode-select">Match Mode</label>
           <select id="mode-select">
-            <option value="human_vs_robot" selected>Human (White) vs. Physical Agilus (Black)</option>
+            <option value="human_white" selected>Human (White) vs. Physical Agilus (Black)</option>
+            <option value="human_black">Human (Black) vs. Physical Agilus (White)</option>
             <option value="robot_vs_robot">KUKA Agilus vs. KUKA Agilus (Robot Duel)</option>
           </select>
         </div>
@@ -561,7 +628,7 @@
 
       <label class="check-row" id="human-robot-row">
         <input type="checkbox" id="human-robot-exec" />
-        <span>White KUKA arm physically plays my moves</span>
+        <span id="human-robot-label">My KUKA arm physically plays my moves</span>
       </label>
 
       <div class="actions-row">
@@ -569,7 +636,15 @@
         <button id="btn-reset" class="btn btn-secondary">New Game</button>
       </div>
 
-      <div id="mini-board" class="mini-board" aria-label="Interactive chessboard"></div>
+      <div class="board-wrap">
+        <div id="mini-board" class="mini-board" aria-label="Interactive chessboard"></div>
+        <div id="promo-overlay" class="promo-overlay" role="dialog" aria-label="Choose promotion piece">
+          <div class="promo-card">
+            <div class="promo-title">Promote pawn to</div>
+            <div id="promo-choices" class="promo-choices"></div>
+          </div>
+        </div>
+      </div>
 
       <div id="move-log" class="move-log"><div class="move-empty">No moves yet</div></div>
 

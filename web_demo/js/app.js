@@ -202,16 +202,43 @@ class PieceTracker {
       chosen = candidates[0];
     }
 
+    // Tip the piece past its wide Staunton base balance point (24 deg) + clean angular kick
+    // so heavy Kings, Queens, and Rooks reliably fall onto their side instead of rocking back upright!
     const angle = Math.random() * Math.PI * 2;
-    const vLin = 0.24;
-    const vAng = 14.0;
+    const tiltAxisX = -Math.sin(angle);
+    const tiltAxisY = Math.cos(angle);
+    const halfTilt = (34.0 * Math.PI) / 360.0;
+    const tw = Math.cos(halfTilt);
+    const tx = tiltAxisX * Math.sin(halfTilt);
+    const ty = tiltAxisY * Math.sin(halfTilt);
+
+    const q = chosen.qposAdr;
+    const qw = this.data.qpos[q + 3];
+    const qx = this.data.qpos[q + 4];
+    const qy = this.data.qpos[q + 5];
+    const qz = this.data.qpos[q + 6];
+    // Left-multiply world-frame tilt quaternion onto current orientation
+    const nw = tw * qw - tx * qx - ty * qy;
+    const nx = tw * qx + tx * qw + ty * qz;
+    const ny = tw * qy - tx * qz + ty * qw;
+    const nz = tw * qz + tx * qy - ty * qx;
+    const nrm = Math.hypot(nw, nx, ny, nz) || 1.0;
+    this.data.qpos[q + 2] += 0.008;
+    this.data.qpos[q + 3] = nw / nrm;
+    this.data.qpos[q + 4] = nx / nrm;
+    this.data.qpos[q + 5] = ny / nrm;
+    this.data.qpos[q + 6] = nz / nrm;
+
+    const vLin = 0.28;
+    const vAng = 26.0;
     const d = chosen.dofAdr;
     this.data.qvel[d + 0] = Math.cos(angle) * vLin;
     this.data.qvel[d + 1] = Math.sin(angle) * vLin;
-    this.data.qvel[d + 2] = 0.07;
-    this.data.qvel[d + 3] = -Math.sin(angle) * vAng;
-    this.data.qvel[d + 4] = Math.cos(angle) * vAng;
+    this.data.qvel[d + 2] = 0.12;
+    this.data.qvel[d + 3] = tiltAxisX * vAng;
+    this.data.qvel[d + 4] = tiltAxisY * vAng;
     this.data.qvel[d + 5] = (Math.random() - 0.5) * 3.0;
+    this.mujoco.mj_forward(this.model, this.data);
     return chosen;
   }
 
@@ -302,9 +329,12 @@ class DemoApp {
       humanUntimedRow: document.getElementById('human-untimed-row'),
       humanRobotCheck: document.getElementById('human-robot-exec'),
       humanRobotRow: document.getElementById('human-robot-row'),
+      humanRobotLabel: document.getElementById('human-robot-label'),
       btnKnock: document.getElementById('btn-knock'),
       btnReset: document.getElementById('btn-reset'),
       miniBoard: document.getElementById('mini-board'),
+      promoOverlay: document.getElementById('promo-overlay'),
+      promoChoices: document.getElementById('promo-choices'),
       moveLog: document.getElementById('move-log'),
       metricFps: document.getElementById('metric-fps'),
       metricSimSpeed: document.getElementById('metric-sim-speed'),
@@ -313,12 +343,13 @@ class DemoApp {
     };
 
     this.game = new ChessGame();
-    this.mode = 'human_vs_robot';
+    this.mode = 'human_white';
     this.tcKey = '60+1';
     this.simSpeed = 1.0;
     this.humanUsesRobot = false;
     this.humanUntimed = false;
     this.robotElo = { white: '1500', black: '1500' };
+    this._pendingPromoMatches = null;
 
     this.clocks = { white: 60, black: 60 };
     this.gameOver = false;
@@ -398,18 +429,50 @@ class DemoApp {
     if (this.els.loadingStatus) this.els.loadingStatus.textContent = msg;
   }
 
+  _isHumanMode() {
+    return this.mode === 'human_white' || this.mode === 'human_black';
+  }
+
+  _humanColor() {
+    return this.mode === 'human_black' ? BLACK : WHITE;
+  }
+
+  _robotColor() {
+    return this.mode === 'human_black' ? WHITE : BLACK;
+  }
+
+  _isOwnPieceChar(ch) {
+    if (!ch) return false;
+    return this._humanColor() === WHITE ? (ch === ch.toUpperCase()) : (ch === ch.toLowerCase());
+  }
+
+  _setCameraPresetUI(preset) {
+    document.querySelectorAll('[data-cam]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.cam === preset);
+    });
+    if (this.renderer) this.renderer.setCameraPreset(preset);
+  }
+
   _syncControlsUI() {
     const isDuel = this.mode === 'robot_vs_robot';
+    const hCol = this._humanColor();
+    const rCol = this._robotColor();
     if (this.els.eloWhiteGroup) this.els.eloWhiteGroup.style.display = isDuel ? '' : 'none';
     if (this.els.eloBlackGroup) this.els.eloBlackGroup.classList.toggle('full', !isDuel);
     if (this.els.eloBlackLabel) this.els.eloBlackLabel.textContent = isDuel ? 'Black Robot ELO' : 'Robot Strength';
+    if (!isDuel && this.els.eloBlackSelect) {
+      this.els.eloBlackSelect.value = this.robotElo[rCol];
+    }
     if (this.els.humanUntimedRow) this.els.humanUntimedRow.style.display = isDuel ? 'none' : '';
     if (this.els.humanRobotRow) this.els.humanRobotRow.style.display = isDuel ? 'none' : '';
+    if (this.els.humanRobotLabel) {
+      this.els.humanRobotLabel.textContent = `${hCol === WHITE ? 'White' : 'Black'} KUKA arm physically plays my moves`;
+    }
     if (this.els.roleWhite) {
-      this.els.roleWhite.textContent = isDuel ? `Agilus (~${this.robotElo.white})` : 'Human';
+      this.els.roleWhite.textContent = (!isDuel && hCol === WHITE) ? 'Human' : `Agilus (~${this.robotElo.white})`;
     }
     if (this.els.roleBlack) {
-      this.els.roleBlack.textContent = `Agilus (~${this.robotElo.black})`;
+      this.els.roleBlack.textContent = (!isDuel && hCol === BLACK) ? 'Human' : `Agilus (~${this.robotElo.black})`;
     }
   }
 
@@ -417,6 +480,7 @@ class DemoApp {
     this.els.modeSelect.addEventListener('change', (e) => {
       this.mode = e.target.value;
       this._syncControlsUI();
+      this._setCameraPresetUI(this.mode === 'human_black' ? 'black' : 'broadcast');
       this.resetGame();
     });
     this.els.tcSelect.addEventListener('change', (e) => {
@@ -428,7 +492,11 @@ class DemoApp {
     });
     if (this.els.eloBlackSelect) {
       this.els.eloBlackSelect.addEventListener('change', (e) => {
-        this.robotElo.black = e.target.value;
+        if (this.mode === 'robot_vs_robot') {
+          this.robotElo.black = e.target.value;
+        } else {
+          this.robotElo[this._robotColor()] = e.target.value;
+        }
         this._syncControlsUI();
       });
     }
@@ -449,6 +517,14 @@ class DemoApp {
     });
     this.els.btnReset.addEventListener('click', () => this.resetGame());
     this.els.btnKnock.addEventListener('click', () => this._triggerKnockover(-1));
+    if (this.els.promoOverlay) {
+      this.els.promoOverlay.addEventListener('click', (e) => {
+        if (e.target === this.els.promoOverlay) this._closePromoPicker();
+      });
+    }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this._pendingPromoMatches) this._closePromoPicker();
+    });
     this._syncControlsUI();
 
     document.querySelectorAll('[data-cam]').forEach((btn) => {
@@ -510,11 +586,11 @@ class DemoApp {
       if (Number.isNaN(sq)) return;
 
       const ch = this.game.board[sq];
-      const isOwnPiece = !!(ch && ch === ch.toUpperCase());
+      const isOwnPiece = this._isOwnPieceChar(ch);
 
-      // Premove path: during human_vs_robot when it is NOT currently White's interactive turn
+      // Premove path: during human vs. robot when it is NOT currently the human's interactive turn
       if (!this._isHumanTurn()) {
-        if (this.gameOver || this.mode !== 'human_vs_robot') return;
+        if (this.gameOver || !this._isHumanMode() || this._pendingPromoMatches) return;
         const isPmTarget = this.premoveSelectedSq >= 0 && this.premoveTargets.includes(sq);
         if (isPmTarget && sq !== this.premoveSelectedSq) {
           this._setPremove(this.premoveSelectedSq, sq);
@@ -649,8 +725,8 @@ class DemoApp {
               // Turn switched mid-drag — play immediately if legal!
               this.premoveSelectedSq = -1;
               this.premoveTargets = [];
-              const mv = this.game.generateLegalMoves().find((m) => m.from === srcSq && m.to === dropSq && (!m.promo || m.promo === 'Q'));
-              if (mv) this._executePlayerMove(WHITE, mv, this.humanUsesRobot);
+              const matches = this.game.generateLegalMoves().filter((m) => m.from === srcSq && m.to === dropSq);
+              if (matches.length > 0) this._dispatchHumanMatches(matches);
               else this._renderMiniBoard();
             } else {
               this._setPremove(srcSq, dropSq);
@@ -690,7 +766,9 @@ class DemoApp {
 
   _generatePremoveTargets(fromSq) {
     const ch = this.game.board[fromSq];
-    if (!ch || ch !== ch.toUpperCase()) return [];
+    if (!this._isOwnPieceChar(ch)) return [];
+    const isW = this._humanColor() === WHITE;
+    const pt = ch.toUpperCase();
     const r = fromSq >> 3, f = fromSq & 7;
     const targets = [];
     const add = (nr, nf) => {
@@ -703,28 +781,33 @@ class DemoApp {
         }
       }
     };
-    if (ch === 'P') {
-      add(r + 1, f);
-      if (r === 1) add(r + 2, f);
-      add(r + 1, f - 1);
-      add(r + 1, f + 1);
-    } else if (ch === 'N') {
+    if (pt === 'P') {
+      const dir = isW ? 1 : -1;
+      const startRank = isW ? 1 : 6;
+      add(r + dir, f);
+      if (r === startRank) add(r + 2 * dir, f);
+      add(r + dir, f - 1);
+      add(r + dir, f + 1);
+    } else if (pt === 'N') {
       for (const [dr, df] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) add(r + dr, f + df);
-    } else if (ch === 'B') {
+    } else if (pt === 'B') {
       addRays([[1,1],[1,-1],[-1,1],[-1,-1]]);
-    } else if (ch === 'R') {
+    } else if (pt === 'R') {
       addRays([[1,0],[-1,0],[0,1],[0,-1]]);
-    } else if (ch === 'Q') {
+    } else if (pt === 'Q') {
       addRays([[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]);
-    } else if (ch === 'K') {
+    } else if (pt === 'K') {
       for (let dr = -1; dr <= 1; dr++) {
         for (let df = -1; df <= 1; df++) {
           if (dr !== 0 || df !== 0) add(r + dr, f + df);
         }
       }
-      if (fromSq === 4) {
+      if (isW && fromSq === 4) {
         if (this.game.castling.wK) targets.push(6);
         if (this.game.castling.wQ) targets.push(2);
+      } else if (!isW && fromSq === 60) {
+        if (this.game.castling.bK) targets.push(62);
+        if (this.game.castling.bQ) targets.push(58);
       }
     }
     return targets;
@@ -745,17 +828,68 @@ class DemoApp {
     this._renderMiniBoard();
   }
 
-  _commitMoveToSquare(sq) {
-    const matches = this.legalMovesFromSelected.filter((m) => m.to === sq);
-    if (matches.length === 0) return false;
-    const mv = matches.find((m) => m.promo === 'Q') || matches[0];
+  _openPromoPicker(matches) {
+    if (!this.els.promoOverlay || !this.els.promoChoices) {
+      const mv = matches.find((m) => m.promo === 'Q') || matches[0];
+      this._executePlayerMove(this._humanColor(), mv, this.humanUsesRobot);
+      return;
+    }
+    this._pendingPromoMatches = matches;
+    const isW = this._humanColor() === WHITE;
+    const defs = [
+      { code: 'Q', label: 'Queen' },
+      { code: 'R', label: 'Rook' },
+      { code: 'B', label: 'Bishop' },
+      { code: 'N', label: 'Knight' },
+    ];
+    this.els.promoChoices.innerHTML = '';
+    for (const def of defs) {
+      const mv = matches.find((m) => m.promo === def.code);
+      if (!mv) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `promo-btn ${isW ? 'piece-w' : 'piece-b'}`;
+      const glyphChar = isW ? def.code : def.code.toLowerCase();
+      btn.innerHTML = `<span class="glyph">${UNICODE_PIECES[glyphChar]}</span><span class="lbl">${def.label}</span>`;
+      btn.addEventListener('click', () => {
+        this._closePromoPicker();
+        this._executePlayerMove(this._humanColor(), mv, this.humanUsesRobot);
+      });
+      this.els.promoChoices.appendChild(btn);
+    }
+    this.els.promoOverlay.classList.add('open');
+  }
+
+  _closePromoPicker() {
+    this._pendingPromoMatches = null;
+    if (this.els.promoOverlay) this.els.promoOverlay.classList.remove('open');
     this.selectedSq = -1;
     this.legalMovesFromSelected = [];
-    this._executePlayerMove(WHITE, mv, this.humanUsesRobot);
+    this._updateHighlights();
+    this._renderMiniBoard();
+  }
+
+  _dispatchHumanMatches(matches) {
+    this.selectedSq = -1;
+    this.legalMovesFromSelected = [];
+    this._updateHighlights();
+    this._renderMiniBoard();
+    if (matches.length > 1 && matches.some((m) => m.promo)) {
+      this._openPromoPicker(matches);
+      return true;
+    }
+    this._executePlayerMove(this._humanColor(), matches[0], this.humanUsesRobot);
     return true;
   }
 
+  _commitMoveToSquare(sq) {
+    const matches = this.legalMovesFromSelected.filter((m) => m.to === sq);
+    if (matches.length === 0) return false;
+    return this._dispatchHumanMatches(matches);
+  }
+
   resetGame() {
+    this._closePromoPicker();
     this.mujoco.mj_resetData(this.model, this.data);
     this.robots.white.reset();
     this.robots.black.reset();
@@ -768,7 +902,8 @@ class DemoApp {
     const tc = TIME_CONTROLS[this.tcKey];
     this.clocks = { white: tc.base, black: tc.base };
     this.gameOver = false;
-    this.gameStarted = this.mode === 'robot_vs_robot';
+    // Start immediately when White is a robot (Robot Duel OR Human playing Black)
+    this.gameStarted = this.mode !== 'human_white';
     this.selectedSq = -1;
     this.legalMovesFromSelected = [];
     this.premoveSelectedSq = -1;
@@ -778,12 +913,13 @@ class DemoApp {
     this.humanCaptureRef = { count: 0 };
     this._aiThinkCooldown = 0.20;
 
-    this._setBanner(
-      this.mode === 'human_vs_robot'
-        ? 'Your turn (White) — click a piece on the 3D board or 2D board!'
-        : 'Live Bullet Match: Apex KUKA Agilus (White) vs. Apex KUKA Agilus (Black)',
-      'info',
-    );
+    if (this.mode === 'human_white') {
+      this._setBanner('Your turn (White) — drag or click a piece on the board!', 'info');
+    } else if (this.mode === 'human_black') {
+      this._setBanner('White Apex Agilus opening... You play Black!', 'info');
+    } else {
+      this._setBanner('Live Robot Match: Apex KUKA Agilus (White) vs. Apex KUKA Agilus (Black)', 'info');
+    }
     this._renderMiniBoard();
     this._renderMoveLog();
     this._updateClocksUI();
@@ -804,13 +940,14 @@ class DemoApp {
     this._setBanner(`Knocked over ${label}! Watch Apex physically upright it via SE(3) wrist-pitch.`, 'warn');
 
     // If it's Human's turn and idle, wait for the knocked piece to finish rolling (< 2 cm/s),
-    // then let White's Apex arm physically upright it via real SE(3) wrist-pitch!
-    if (!this._anyActiveTurnBusy() && !this.gameOver && this.mode === 'human_vs_robot' && this.game.turn === WHITE) {
+    // then let the human's side Apex arm physically upright it via real SE(3) wrist-pitch!
+    const hCol = this._humanColor();
+    if (!this._anyActiveTurnBusy() && !this.gameOver && this._isHumanMode() && this.game.turn === hCol) {
       const waitSettleThenRecover = (pollsLeft, triesLeft) => {
         if (this._anyActiveTurnBusy() || this.gameOver) return;
         const fallen = this.pieceTracker.findDisorderedPieces();
         if (fallen.length === 0) {
-          this._setBanner('Piece physically uprighted! Your turn (White).', 'info');
+          this._setBanner(`Piece physically uprighted! Your turn (${hCol === WHITE ? 'White' : 'Black'}).`, 'info');
           return;
         }
         const maxSpd = Math.max(...fallen.map((f) => Math.hypot(f.linVelXY[0], f.linVelXY[1])));
@@ -822,7 +959,7 @@ class DemoApp {
           this._setBanner('Recovery attempts exhausted — try again or click New Game.', 'warn');
           return;
         }
-        this.robots.white.recoverOneDisordered(fallen, this.pieceTracker, () => {
+        this.robots[hCol].recoverOneDisordered(fallen, this.pieceTracker, () => {
           setTimeout(() => waitSettleThenRecover(8, triesLeft - 1), 320);
         });
       };
@@ -833,8 +970,9 @@ class DemoApp {
   _isHumanTurn() {
     return (
       !this.gameOver &&
-      this.mode === 'human_vs_robot' &&
-      this.game.turn === WHITE &&
+      !this._pendingPromoMatches &&
+      this._isHumanMode() &&
+      this.game.turn === this._humanColor() &&
       !this._anyActiveTurnBusy()
     );
   }
@@ -845,16 +983,13 @@ class DemoApp {
     if (this.selectedSq >= 0) {
       const matches = this.legalMovesFromSelected.filter((m) => m.to === sq);
       if (matches.length > 0) {
-        const mv = matches.find((m) => m.promo === 'Q') || matches[0];
-        this.selectedSq = -1;
-        this.legalMovesFromSelected = [];
-        this._executePlayerMove(WHITE, mv, this.humanUsesRobot);
+        this._dispatchHumanMatches(matches);
         return;
       }
     }
 
     const ch = this.game.board[sq];
-    if (ch && ch === ch.toUpperCase()) {
+    if (this._isOwnPieceChar(ch)) {
       const allLegal = this.game.generateLegalMoves();
       const fromHere = allLegal.filter((m) => m.from === sq);
       if (fromHere.length > 0) {
@@ -891,7 +1026,7 @@ class DemoApp {
 
     // Off-turn safe-zone pre-positioning for the waiting robot!
     const opp = color === WHITE ? BLACK : WHITE;
-    if (this.mode === 'robot_vs_robot' || opp === BLACK) {
+    if (this.mode === 'robot_vs_robot' || opp === this._robotColor()) {
       this.robots[opp].prePositionOffTurn(mvWithSan.to);
     }
 
@@ -942,6 +1077,8 @@ class DemoApp {
     this.renderer.setActiveClockLed(this.game.turn, false);
     this._aiThinkCooldown = 0.05;
     if (this._isHumanTurn()) {
+      const hCol = this._humanColor();
+      const hName = hCol === WHITE ? 'White' : 'Black';
       // Execute queued premove immediately if still legal on the new board state
       if (this.premove) {
         const pm = this.premove;
@@ -954,15 +1091,15 @@ class DemoApp {
           const mv = matches.find((m) => m.promo === 'Q') || matches[0];
           this._renderMiniBoard();
           setTimeout(() => {
-            if (this._isHumanTurn()) this._executePlayerMove(WHITE, mv, this.humanUsesRobot);
+            if (this._isHumanTurn()) this._executePlayerMove(hCol, mv, this.humanUsesRobot);
           }, 0);
           return;
         }
         this._renderMiniBoard();
       }
       this._setBanner(
-        this.game.inCheck(WHITE) ? 'Check! Your turn (White).' : 'Your turn (White).',
-        this.game.inCheck(WHITE) ? 'warn' : 'info',
+        this.game.inCheck(hCol) ? `Check! Your turn (${hName}).` : `Your turn (${hName}).`,
+        this.game.inCheck(hCol) ? 'warn' : 'info',
       );
     }
   }
@@ -970,7 +1107,7 @@ class DemoApp {
   _maybeStartAIMove(dt) {
     if (this.gameOver || this._anyActiveTurnBusy()) return;
     const turn = this.game.turn;
-    const isAI = this.mode === 'robot_vs_robot' || turn === BLACK;
+    const isAI = this.mode === 'robot_vs_robot' || turn === this._robotColor();
     if (!isAI) return;
 
     this._aiThinkCooldown -= dt;
@@ -1015,17 +1152,18 @@ class DemoApp {
   }
 
   _isUntimed(color) {
-    return this.mode === 'human_vs_robot' && color === WHITE && this.humanUntimed;
+    return this._isHumanMode() && color === this._humanColor() && this.humanUntimed;
   }
 
   _updateClocksUI() {
     const wUntimed = this._isUntimed(WHITE);
+    const bUntimed = this._isUntimed(BLACK);
     this.els.clockWhite.textContent = wUntimed ? '∞' : this._formatClock(this.clocks.white);
-    this.els.clockBlack.textContent = this._formatClock(this.clocks.black);
+    this.els.clockBlack.textContent = bUntimed ? '∞' : this._formatClock(this.clocks.black);
     this.els.cardWhite.classList.toggle('active', !this.gameOver && this.game.turn === WHITE);
     this.els.cardBlack.classList.toggle('active', !this.gameOver && this.game.turn === BLACK);
     this.els.clockWhite.classList.toggle('low', !wUntimed && this.clocks.white < 10);
-    this.els.clockBlack.classList.toggle('low', this.clocks.black < 10);
+    this.els.clockBlack.classList.toggle('low', !bUntimed && this.clocks.black < 10);
   }
 
   _updateMaterialUI() {
@@ -1075,8 +1213,11 @@ class DemoApp {
     container.innerHTML = '';
     const legalSet = new Set(this.legalMovesFromSelected.map((m) => m.to));
     const pmTargetSet = new Set(this.premoveTargets);
-    for (let r = 7; r >= 0; r--) {
-      for (let f = 0; f < 8; f++) {
+    const flipped = this.mode === 'human_black';
+    for (let row = 0; row < 8; row++) {
+      const r = flipped ? row : (7 - row);
+      for (let col = 0; col < 8; col++) {
+        const f = flipped ? (7 - col) : col;
         const sq = r * 8 + f;
         const cell = document.createElement('button');
         cell.type = 'button';
